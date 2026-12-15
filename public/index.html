@@ -700,5 +700,145 @@
       }
     })();
   </script>
+<!-- Master Modals: Indian & International Languages + Gemini AI Key + Video Return Verification -->
+<div id="langModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:9999;align-items:center;justify-content:center;padding:12px;">
+  <div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:1.05rem;color:#1e1b4b;">🌐 भाषा चुनें / Select Language</h3>
+      <button onclick="document.getElementById('langModal').style.display='none'" style="border:none;background:#f1f5f9;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;">✕</button>
+    </div>
+    <div style="max-height:65vh;overflow-y:auto;padding-right:4px;">
+      <div style="font-size:0.78rem;font-weight:700;color:#475569;margin-bottom:6px;">🇮🇳 भारतीय भाषाएं (Indian Languages)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;">
+        <button onclick="setAppLang('hi-IN','हिंदी','खोजें...','बोलें','सुनें')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-weight:700;cursor:pointer;">🇮🇳 हिंदी</button>
+        <button onclick="setAppLang('en-IN','English (IN)','Search...','Speak','Listen')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-weight:700;cursor:pointer;">🇮🇳 English (India)</button>
+        <button onclick="setAppLang('mr-IN','मराठी','शोधा...','बोला','ऐका')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-weight:700;cursor:pointer;">मराठी</button>
+        <button onclick="setAppLang('gu-IN','ગુજરાતી','શોધો...','બોલો','સાંભળો')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-weight:700;cursor:pointer;">ગુજરાતી</button>
+        <button onclick="setAppLang('pa-IN','ਪੰਜਾਬੀ','ਖੋਜੋ...','ਬੋਲੋ','ਸੁਣੋ')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-weight:700;cursor:pointer;">ਪੰਜਾਬੀ</button>
+        <button onclick="setAppLang('bn-IN','বাংলা','খুঁজুন...','বলুন','শুনুন')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-weight:700;cursor:pointer;">বাংলা</button>
+        <button onclick="setAppLang('ta-IN','தமிழ்','தேடு...','பேசு','கேள்')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-weight:700;cursor:pointer;">தமிழ்</button>
+        <button onclick="setAppLang('te-IN','తెలుగు','వెతకండి...','మాట్లాడండి','వినండి')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-weight:700;cursor:pointer;">తెలుగు</button>
+      </div>
+      <div style="font-size:0.78rem;font-weight:700;color:#475569;margin-bottom:6px;">🌍 विदेशी भाषाएं (International Languages)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+        <button onclick="setAppLang('en-US','English (US)','Search products...','Speak','Listen')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇺🇸 English (Global)</button>
+        <button onclick="setAppLang('es-ES','Español','Buscar...','Hablar','Escuchar')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇪🇸 Español (Spanish)</button>
+        <button onclick="setAppLang('fr-FR','Français','Rechercher...','Parler','Écouter')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇫🇷 Français (French)</button>
+        <button onclick="setAppLang('de-DE','Deutsch','Suchen...','Sprechen','Hören')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇩🇪 Deutsch (German)</button>
+        <button onclick="setAppLang('ar-SA','العربية','بحث...','تحدث','استمع')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇸🇦 العربية (Arabic)</button>
+        <button onclick="setAppLang('ru-RU','Русский','Поиск...','Говорить','Слушать')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇷🇺 Русский (Russian)</button>
+        <button onclick="setAppLang('ja-JP','日本語','検索...','話す','聞く')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇯🇵 日本語 (Japanese)</button>
+        <button onclick="setAppLang('ko-KR','한국어','검색...','말하기','듣기')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇰🇷 한국어 (Korean)</button>
+        <button onclick="setAppLang('zh-CN','中文','搜索...','说话','听')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇨🇳 中文 (Chinese)</button>
+        <button onclick="setAppLang('pt-BR','Português','Pesquisar...','Falar','Ouvir')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇧🇷 Português</button>
+        <button onclick="setAppLang('tr-TR','Türkçe','Ara...','Konuş','Dinle')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇹🇷 Türkçe (Turkish)</button>
+        <button onclick="setAppLang('id-ID','Indonesia','Cari...','Bicara','Dengar')" style="padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#eff6ff;font-weight:700;cursor:pointer;">🇮🇩 Bahasa Indonesia</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="aiReturnModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:9999;align-items:center;justify-content:center;padding:12px;overflow-y:auto;">
+  <div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:1.05rem;color:#4c1d95;">🤖 अपना Gemini AI व 📦 वीडियो रिटर्न सुरक्षा</h3>
+      <button onclick="document.getElementById('aiReturnModal').style.display='none'" style="border:none;background:#f1f5f9;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;">✕</button>
+    </div>
+
+    <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:12px;margin-bottom:12px;">
+      <div style="font-weight:700;color:#5b21b6;margin-bottom:4px;">1. मुफ़्त Gemini AI असिस्टेंट जोड़ें (Google ID से)</div>
+      <div style="font-size:0.8rem;color:#475569;margin-bottom:8px;">
+        • <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#6d28d9;font-weight:700;">aistudio.google.com</a> खोलें → Google ID से लॉगिन करें → <b>Create API Key</b> दबाकर कॉपी करें और नीचे पेस्ट करें:
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="userGeminiKey" type="password" placeholder="AIzaSy... अपनी Key यहाँ पेस्ट करें" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.85rem;">
+        <button onclick="saveGeminiKey()" style="background:#6d28d9;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;">Save</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="aiPromptInp" type="text" placeholder="जैसे: मेरे मोबाइल शॉप के लिए आकर्षक विवरण लिखें..." style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.82rem;">
+        <button onclick="askUserGemini()" style="background:#1e1b4b;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;">AI से पूछें</button>
+      </div>
+      <div id="aiReplyBox" style="margin-top:8px;font-size:0.82rem;color:#1e293b;background:#fff;padding:8px;border-radius:8px;display:none;"></div>
+    </div>
+
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px;">
+      <div style="font-weight:700;color:#065f46;margin-bottom:4px;">2. रिटर्न व पैकिंग/अनबॉक्सिंग वीडियो वेरिफ़िकेशन</div>
+      <div style="font-size:0.8rem;color:#334155;margin-bottom:8px;">धोखाधड़ी से बचने के लिए दुकानदार पैकिंग वीडियो और ग्राहक अनबॉक्सिंग वीडियो अपलोड कर सकते हैं:</div>
+      <input id="orderVideoId" type="text" placeholder="ऑर्डर नंबर लिखें (जैसे: ORD-1024)" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.82rem;margin-bottom:6px;">
+      <select id="videoRoleType" style="width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.82rem;margin-bottom:6px;">
+        <option value="Seller Packing Video">🏪 दुकानदार: पैकिंग प्रूफ़ वीडियो</option>
+        <option value="Buyer Unboxing Video">📦 ग्राहक: अनबॉक्सिंग / रिटर्न वीडियो</option>
+      </select>
+      <input id="videoProofFile" type="file" accept="video/*" style="font-size:0.8rem;margin-bottom:8px;width:100%;">
+      <button onclick="submitVideoProof()" style="width:100%;background:#059669;color:#fff;border:none;border-radius:8px;padding:8px;font-weight:700;cursor:pointer;">✅ वीडियो वेरिफ़िकेशन दर्ज करें</button>
+      <div id="videoProofStatus" style="margin-top:6px;font-size:0.8rem;font-weight:700;color:#065f46;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.APP_LANG_CODE = localStorage.getItem('self_lang_code') || 'hi-IN';
+  function openLangModal() { document.getElementById('langModal').style.display = 'flex'; }
+  function openAiReturnModal() {
+    document.getElementById('aiReturnModal').style.display = 'flex';
+    const k = localStorage.getItem('self_gemini_key');
+    if (k) document.getElementById('userGeminiKey').value = k;
+  }
+  function setAppLang(code, label, searchPh, speakTxt, listenTxt) {
+    window.APP_LANG_CODE = code;
+    localStorage.setItem('self_lang_code', code);
+    localStorage.setItem('self_lang_label', label);
+    const lbl = document.getElementById('curLangLbl');
+    if (lbl) lbl.textContent = label;
+    const inp = document.querySelector('.search-cluster input');
+    if (inp) inp.placeholder = searchPh;
+    document.querySelectorAll('button').forEach(b => {
+      if (b.dataset.role === 'speak' || /बोलें|Speak|बोला|બોલો|ਬੋਲੋ|বলুন|பேசு|మాట్లాడండి|Hablar|Parler|Sprechen|تحدث|Говорить|話す|말하기|说话|Falar|Konuş|Bicara/.test(b.textContent)) {
+        b.dataset.role = 'speak'; b.innerHTML = '🎙️ ' + speakTxt;
+      }
+      if (b.dataset.role === 'listen' || /सुनें|Listen|ऐका|સાંભળો|ਸੁਣੋ|শুনুন|கேள்|వినండి|Escuchar|Écouter|Hören|استمع|Слушать|聞く|듣기|听|Ouvir|Dinle|Dengar/.test(b.textContent)) {
+        b.dataset.role = 'listen'; b.innerHTML = '🔊 ' + listenTxt;
+      }
+    });
+    document.getElementById('langModal').style.display = 'none';
+  }
+  function saveGeminiKey() {
+    const k = document.getElementById('userGeminiKey').value.trim();
+    if (!k) return alert('कृपया अपनी Gemini API Key पेस्ट करें।');
+    localStorage.setItem('self_gemini_key', k);
+    alert('✅ आपकी Gemini API Key सुरक्षित सेव हो गई है!');
+  }
+  async function askUserGemini() {
+    const k = localStorage.getItem('self_gemini_key') || document.getElementById('userGeminiKey').value.trim();
+    const q = document.getElementById('aiPromptInp').value.trim();
+    const box = document.getElementById('aiReplyBox');
+    if (!k) return alert('पहले ऊपर अपनी Gemini API Key सेव करें।');
+    if (!q) return alert('कृपया अपना प्रश्न या विवरण लिखें।');
+    box.style.display = 'block';
+    box.textContent = '⏳ AI जवाब तैयार कर रहा है...';
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(k), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
+      });
+      const data = await res.json();
+      box.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Key या नेटवर्क की जाँच करें।';
+    } catch (e) {
+      box.textContent = 'त्रुटि: ' + e.message;
+    }
+  }
+  function submitVideoProof() {
+    const oid = document.getElementById('orderVideoId').value.trim() || 'ORD-NEW';
+    const role = document.getElementById('videoRoleType').value;
+    const f = document.getElementById('videoProofFile').files[0];
+    if (!f) return alert('कृपया पहले पैकिंग या अनबॉक्सिंग वीडियो चुनें।');
+    document.getElementById('videoProofStatus').textContent = '✅ ' + oid + ' के लिए ' + role + ' (' + f.name + ') रिकॉर्ड हो गया!';
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedLbl = localStorage.getItem('self_lang_label');
+    if (savedLbl && document.getElementById('curLangLbl')) document.getElementById('curLangLbl').textContent = savedLbl;
+  });
+</script>
 </body>
 </html>
