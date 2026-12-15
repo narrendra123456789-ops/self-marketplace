@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Self. — Super-App Marketplace</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+    html { font-size: 12px; }
+    body { margin: 0; background: #eef1f6; color: #0f172a; padding-bottom: 24px; overflow-x: hidden; }
+
+    /* 1. Top Free Seller Offer Marquee Strip */
+    .top-offer-strip {
+      background: #09090b; color: #facc15; font-size: 0.85rem; font-weight: 800;
+      padding: 4px 0; overflow: hidden; white-space: nowrap; border-bottom: 1px solid #334155;
+    }
+    .marquee-run { display: inline-block; padding-left: 100%; animation: runText 26s linear infinite; }
+    .marquee-run:hover { animation-play-state: paused; }
+    @keyframes runText { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+    .free-pill { background: #16a34a; color: #fff; padding: 1px 6px; border-radius: 3px; margin-right: 6px; font-size: 0.78rem; }
+
+    /* 2. Full-Width Compact Header */
+    .header-bar {
+      background: linear-gradient(135deg, #be185d 0%, #db2777 50%, #e11d48 100%);
+      padding: 6px 10px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 4px 12px rgba(190, 24, 93, 0.28);
+    }
+    .header-inner {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 7px; cursor: pointer; flex-shrink: 0; }
+    .bag-green {
+      width: 30px; height: 30px; background: #16a34a; border: 1.5px solid #fff;
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    }
+    .brand-txt { font-size: 1.55rem; font-weight: 900; color: #fff; }
+
+    .search-cluster { display: flex; align-items: center; gap: 5px; flex: 1; max-width: 540px; min-width: 180px; }
+    .search-input-box {
+      flex: 1; display: flex; align-items: center; background: #fff; border-radius: 7px; padding: 0 8px; height: 29px;
+    }
+    .search-input-box input { border: none; outline: none; width: 100%; font-size: 0.86rem; padding: 0 5px; }
+    .voice-btn {
+      background: #fef08a; color: #854d0e; border: none; border-radius: 5px;
+      padding: 2px 7px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .cat-drop-btn {
+      background: #0f172a; color: #facc15; border: 1px solid rgba(255,255,255,0.25);
+      height: 29px; padding: 0 9px; border-radius: 7px; font-size: 0.82rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+
+    .right-cluster { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-tts {
+      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4);
+      height: 29px; padding: 0 8px; border-radius: 7px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-login-front {
+      background: #ffffff; color: #be185d; border: none; height: 29px; padding: 0 10px;
+      border-radius: 7px; font-size: 0.85rem; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
+    .btn-login-front.logged { background: #dcfce7; color: #166534; }
+
+    .cart-black-btn {
+      position: relative; background: #09090b; border: 1.5px solid #27272a;
+      width: 34px; height: 29px; border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .cart-red-dot {
+      position: absolute; top: -5px; right: -5px; background: #ef4444; color: #fff;
+      font-size: 0.7rem; font-weight: 900; min-width: 16px; height: 16px; padding: 0 3px;
+      border-radius: 999px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff;
+    }
+
+    .cat-drawer { display: none; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 6px 10px; }
+    .cat-drawer.open { display: block; }
+    .cat-drawer-inner { width: 100%; display: flex; gap: 6px; flex-wrap: wrap; }
+    .c-chip { padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .c-chip.active { background: #0f172a; color: #facc15; }
+
+    .wrap { width: 100%; padding: 5px 6px; }
+
+    /* 3. SPLIT DUAL ADMIN SLIDER BANNERS (2 Equal Side-by-Side Banners) */
+    .dual-banner-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; width: 100%;
+    }
+    @media (max-width: 768px) { .header-inner { flex-wrap: wrap !important; gap: 5px !important; } .brand-box { order: 1; } .right-cluster { order: 2; margin-left: auto; gap: 4px !important; } .search-cluster { order: 3; flex: 1 1 100% !important; max-width: 100% !important; } .dual-banner-row { grid-template-columns: 1fr !important; } .admin-half-banner { padding: 8px 10px !important; } .admin-half-banner h2 { font-size: 0.98rem !important; } }
+    .admin-half-banner {
+      border-radius: 9px; padding: 10px 14px; color: #fff;
+      background: linear-gradient(120deg, #1e1b4b 0%, #3730a3 55%, #be185d 100%);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14); transition: background 0.4s ease;
+    }
+    .admin-half-banner.right {
+      background: linear-gradient(120deg, #065f46 0%, #0d9488 55%, #0284c7 100%);
+    }
+    .admin-half-banner h2 { margin: 2px 0; font-size: 1.12rem; font-weight: 900; line-height: 1.2; }
+    .admin-half-banner p { margin: 0; font-size: 0.82rem; opacity: 0.94; }
+    .b-badge { background: #facc15; color: #0f172a; padding: 1px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 900; display: inline-block; }
+
+    /* 4. ZERO-GAP 8-COLUMN ROWS (4 Rows Fit Cleanly on Screen!) */
+    .row-strip-bar {
+      background: #0f172a; color: #facc15; padding: 3px 9px; font-size: 0.82rem; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center;
+      border-radius: 6px 6px 0 0; margin-top: 5px; width: 100%;
+    }
+    .btn-all-mini {
+      background: #facc15; color: #0f172a; border: none; padding: 2px 9px;
+      border-radius: 999px; font-size: 0.75rem; font-weight: 900; cursor: pointer;
+    }
+
+    .zero-gap-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 0px !important;
+      margin: 0 0 5px 0 !important;
+      padding: 0 !important;
+      border-left: 1px solid #cbd5e1;
+      border-top: 1px solid #cbd5e1;
+      background: #ffffff;
+      width: 100%;
+    }
+    @media (max-width: 1100px) { .zero-gap-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 560px)  { .zero-gap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .zg-card {
+      margin: 0 !important; padding: 4px 5px;
+      border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;
+      background: #fff; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; min-width: 0;
+    }
+    .zg-card:hover { background: #f8fafc; }
+    .zg-thumb {
+      height: 44px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.55rem; position: relative; margin-bottom: 3px;
+    }
+    .zg-disc {
+      position: absolute; top: 2px; left: 2px; background: #16a34a; color: #fff;
+      font-size: 0.65rem; font-weight: 800; padding: 0 4px; border-radius: 3px;
+    }
+    .clock-pill {
+      position: absolute; bottom: 2px; right: 2px; background: #dc2626; color: #fff;
+      font-size: 0.65rem; font-weight: 900; padding: 0 4px; border-radius: 3px; font-variant-numeric: tabular-nums;
+    }
+    .zg-title { font-size: 0.8rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .zg-sub { font-size: 0.7rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+    .zg-price-line { display: flex; align-items: baseline; gap: 4px; margin-bottom: 3px; }
+    .zg-now { font-size: 0.86rem; font-weight: 900; color: #0f172a; }
+    .zg-old { font-size: 0.68rem; color: #94a3b8; text-decoration: line-through; }
+    .zg-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+    .mini-cart { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 2px; font-size: 0.72rem; font-weight: 700; border-radius: 3px; cursor: pointer; }
+    .mini-buy  { background: #0f172a; color: #fff; border: none; padding: 2px; font-size: 0.72rem; font-weight: 700; border-radius: 3px; cursor: pointer; }
+
+    /* Modals */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.76); z-index: 250; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 450px; max-height: 90vh; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .modal-hd { background: #0f172a; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.95rem; }
+    .modal-bd { padding: 12px 14px; overflow-y: auto; }
+    .inp { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; margin: 3px 0 8px; font-size: 0.86rem; }
+    .btn-primary { width: 100%; background: #be185d; color: #fff; border: none; padding: 8px; border-radius: 7px; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .role-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 8px 0; }
+    .r-tile { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 5px; text-align: center; cursor: pointer; background: #f8fafc; }
+    .r-tile:hover { border-color: #be185d; background: #fdf2f8; }
+    .zoom-stage { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 16px; text-align: center; overflow: auto; max-height: 260px; margin-bottom: 10px; }
+    #zoomTarget { transition: transform 0.2s ease; display: inline-block; }
+
+    .sub-view { display: none; }
+    .sub-view.active { display: block; }
+    .toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #facc15; padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; display: none; z-index: 350; }
+  </style>
+</head>
+<body>
+  <!-- 1. Top Free Seller Offer Marquee Strip -->
+  <div class="top-offer-strip">
+    <div class="marquee-run" id="freeOfferMarquee">
+      <span class="free-pill">निःशुल्क दुकानदार ऑफ़र</span>
+      🔥 शर्मा इलेक्ट्रॉनिक्स: सभी स्मार्ट गैजेट्स पर 40% की सीधा छूट! &nbsp;&nbsp;|&nbsp;&nbsp;
+      👑 रॉयल ब्राइडल रेंटल: शादी लहंगा व ज्वेलरी पैकेज पर 50% ऑफ़र! &nbsp;&nbsp;|&nbsp;&nbsp;
+      💇‍♀️ प्रिया ब्यूटी पार्लर: ब्राइडल मेकअप व फैंसी चोटी पैकेज मात्र ₹499! &nbsp;&nbsp;|&nbsp;&nbsp;
+      🪔 शास्त्री जी पूजा किट: संपूर्ण हवन सामग्री व पूजा पैकेज पर विशेष छूट!
+    </div>
+  </div>
+
+  <!-- 2. Full-Width Compact Header -->
+  <header class="header-bar">
+    <div class="header-inner">
+      <div class="brand-box" onclick="resetHome()">
+        <div class="bag-green" title="Self Marketplace">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M8.5 8V6.5C8.5 4.567 10.067 3 12 3C13.933 3 15.5 4.567 15.5 6.5V8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M5.2 8.2C5.2 7.54 5.74 7 6.4 7H17.6C18.26 7 18.8 7.54 18.8 8.2L19.8 19.2C19.91 20.41 18.96 21.45 17.75 21.45H6.25C5.04 21.45 4.09 20.41 4.2 19.2L5.2 8.2Z" fill="#fff"/>
+            <path d="M9.5 11.5C10.2 12.6 11.1 13.1 12 13.1C12.9 13.1 13.8 12.6 14.5 11.5" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="brand-txt">Self.</span>
+      </div>
+
+      <div class="search-cluster">
+        <div class="search-input-box">
+          <span>🔍</span>
+          <input type="text" id="searchInp" placeholder="खोजें या बोलें..." />
+          <button class="voice-btn" onclick="startVoiceSearch()">🎙️ बोलें</button>
+        </div>
+        <button class="cat-drop-btn" onclick="toggleCatDrawer()">📂 कैटेगरी ▾</button>
+      </div>
+
+      <div class="right-cluster">
+        <button class="btn-tts" onclick="speakOffers()">🔊 सुनें</button>
+        <button class="btn-tts" onclick="openQrModal('app')" title="मोबाइल QR कोड व ऐप लिंक">📱 QR</button><button class="btn-login-front" id="loginBtn" onclick="openLoginModal()">🔑 Login</button>
+        <button class="cart-black-btn" onclick="alert('आपकी कार्ट में ' + cartCount + ' आइटम हैं।')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M2.5 4H5.2L7.4 14.2C7.6 15.1 8.4 15.7 9.3 15.7H17.6C18.5 15.7 19.3 15.1 19.5 14.2L21.2 7.2H6.2" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
+            <polygon points="6.6,7.6 20.6,7.6 19.1,14.8 7.9,14.8" fill="#facc15"/>
+            <circle cx="9.2" cy="19.2" r="1.8" fill="#facc15"/>
+            <circle cx="17.2" cy="19.2" r="1.8" fill="#facc15"/>
+          </svg>
+          <span class="cart-red-dot" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="cat-drawer" id="catDrawer">
+    <div class="cat-drawer-inner" id="catChipsRow"></div>
+  </div>
+
+  <!-- VIEW 1: PUBLIC MARKETPLACE -->
+  <main class="wrap sub-view active" id="view-market">
+    <!-- 3. SPLIT DUAL ADMIN PROMO SLIDER BANNERS -->
+    <div class="dual-banner-row">
+      <div class="admin-half-banner" id="leftBanner">
+        <div>
+          <span class="b-badge" id="lTag">ADMIN SPOTLIGHT • 40% - 50% DEALS</span>
+          <h2 id="lTitle">भारत का अपना सीधा सुपर-बाज़ार — 0% कमीशन!</h2>
+          <p id="lDesc">नज़दीकी दुकानदार, रेंटल हब, स्टूडियो और कारीगरों से सीधा संपर्क करें।</p>
+        </div>
+        
+      </div>
+
+      <div class="admin-half-banner right" id="rightBanner">
+        <div>
+          <span class="b-badge" id="rTag">⚡ LIVE FLASH SALE • 2H / 1D / 4D</span>
+          <h2 id="rTitle">शादी रेंटल, पार्लर, पूजा किट व स्थानीय सेवाएँ लाइव!</h2>
+          <p id="rDesc">बोलकर खोजें या आवाज़ में सुनें — हर दुकानदार की लाइव घड़ी सेल के साथ।</p>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- 4. TOP 8 ZERO-GAP TOUCHING LIVE-CLOCK SALE SLIDER ROW -->
+    <div class="row-strip-bar">
+      <span>⚡ लाइव फ्लैश सेल स्लाइडर (8 आपस में सटे हुए उत्पाद + लाइव घड़ी व ऑटो-स्लाइडर)</span>
+      <span style="color:#fff; font-size:0.75rem;">किसी भी कार्ड पर क्लिक कर Zoom In / Out करें</span>
+    </div>
+    <div class="zero-gap-grid" id="top8SaleRow"></div>
+
+    <!-- 5. ALL CATEGORY ROWS (8 ZERO-GAP ITEMS PER ROW + "ALL →" BUTTON) -->
+    <div id="categoryRowsWrap"></div>
+  </main>
+
+  <!-- VIEW 2: SELLER CONTROL PANEL -->
+  <main class="wrap sub-view" id="view-seller-panel">
+    <div class="admin-half-banner" style="margin-bottom:10px; background:linear-gradient(120deg,#0f172a,#3730a3);">
+      <div>
+        <span class="b-badge">SELLER CONTROL PANEL</span>
+        <h2 id="sellerPanelWelcome">दुकानदार कंट्रोल पैनल</h2>
+        <p>यहाँ से 2 घंटे / 1 दिन / 4 दिन की लाइव घड़ी वाली सेल और ऊपर चलने वाली निःशुल्क ऑफ़र पट्टी चलाएं।</p>
+      </div>
+      <button class="btn-login-front" onclick="showView('market')">← पब्लिक बाज़ार</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:10px;">
+      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
+        <h3 style="margin:0 0 6px;">⚡ लाइव घड़ी वाली सेल लगाएं (2h / 1d / 4d)</h3>
+        <input type="text" class="inp" id="sProdName" placeholder="प्रोडक्ट का नाम (उदा. स्मार्ट LED टीवी)" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <input type="number" class="inp" id="sProdPrice" placeholder="सेल कीमत ₹" />
+          <input type="number" class="inp" id="sProdOld" placeholder="असली MRP ₹" />
+        </div>
+        <select class="inp" id="sProdDur">
+          <option value="7200">⏱️ 2 घंटे (2 Hours)</option>
+          <option value="86400">⏱️ 1 दिन (1 Day)</option>
+          <option value="345600">⏱️ 4 दिन (4 Days)</option>
+        </select>
+        <button class="btn-primary" onclick="sellerLaunchSale()">🚀 सेल शुरू करें</button>
+      </div>
+
+      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
+        <h3 style="margin:0 0 6px;">📢 सबसे ऊपर निःशुल्क ऑफ़र पट्टी में प्रचार भेजें</h3>
+        <input type="text" class="inp" id="freeOfferInput" placeholder="उदा. गुप्ता वस्त्र भंडार: साड़ियों पर 45% की भारी छूट!" />
+        <button class="btn-primary" style="background:#16a34a;" onclick="publishFreeOffer()">✨ निशुल्क पट्टी में जोड़ें</button>
+      </div>
+      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
+        <h3 style="margin:0 0 6px;">🏪 दुकान का सीधा वेब लिंक व QR कोड बनाएं</h3>
+        <p style="font-size:0.82rem; color:#64748b; margin:0 0 6px;">इसे प्रिंट करके दुकान पर लगाएं या WhatsApp पर भेजें—स्कैन करते ही सीधे आपकी दुकान खुलेगी:</p>
+        <input type="text" class="inp" id="shopSlugInp" placeholder="दुकान का नाम लिखें (उदा. Sharma-Electronics)" />
+        <button class="btn-primary" style="background:#1e1b4b;" onclick="generateSellerQr()">📱 मेरी दुकान का QR व लिंक बनाएं</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 3: SELF FOUNDATION -->
+  <main class="wrap sub-view" id="view-foundation">
+    <div class="admin-half-banner" style="margin-bottom:10px; background:linear-gradient(120deg,#065f46,#0d9488);">
+      <div>
+        <span class="b-badge">SECTION 8 NON-PROFIT</span>
+        <h2>Self Foundation — वरिष्ठ नागरिक सेवा एवं ₹1/दिन स्वावलंबन चक्र</h2>
+        <p>कपड़े, जूते, भोजन व वृद्धाश्रम • 0% ब्याज स्वरोज़गार सहयोग • 1-क्लिक CA 80G एक्सपोर्ट</p>
+      </div>
+      <button class="btn-login-front" style="color:#065f46;" onclick="showView('market')">← पब्लिक बाज़ार</button>
+    </div>
+    <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
+      <h4 style="margin:0 0 6px;">👴 वरिष्ठ नागरिक दैनिक जरूरत अनुरोध (ऑटो-नियम ≤₹2500)</h4>
+      <input type="text" class="inp" placeholder="बुज़ुर्ग का नाम व पता" />
+      <input type="number" class="inp" placeholder="अनुमानित सामग्री लागत ₹ (उदा. 1200)" />
+      <button class="btn-primary" style="background:#0d9488;" onclick="alert('✅ नियम-आधारित सहायता दर्ज हो गई!')">⚡ सहायता जारी करें</button>
+      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
+        <h3 style="margin:0 0 6px;">🏪 दुकान का सीधा वेब लिंक व QR कोड बनाएं</h3>
+        <p style="font-size:0.82rem; color:#64748b; margin:0 0 6px;">इसे प्रिंट करके दुकान पर लगाएं या WhatsApp पर भेजें—स्कैन करते ही सीधे आपकी दुकान खुलेगी:</p>
+        <input type="text" class="inp" id="shopSlugInp" placeholder="दुकान का नाम लिखें (उदा. Sharma-Electronics)" />
+        <button class="btn-primary" style="background:#1e1b4b;" onclick="generateSellerQr()">📱 मेरी दुकान का QR व लिंक बनाएं</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 4: PASSPORT STUDIO -->
+  <main class="wrap sub-view" id="view-studio">
+    <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">📸 1-Click 8-Photo Passport Sheet Generator</h3>
+        <button class="mini-cart" style="padding:5px 10px;" onclick="showView('market')">← Back</button>
+      </div>
+      <input type="file" id="pFile" accept="image/*" style="margin-bottom:8px;" />
+      <canvas id="pCanvas" style="max-width:100%; border:1px dashed #94a3b8;"></canvas>
+      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
+        <h3 style="margin:0 0 6px;">🏪 दुकान का सीधा वेब लिंक व QR कोड बनाएं</h3>
+        <p style="font-size:0.82rem; color:#64748b; margin:0 0 6px;">इसे प्रिंट करके दुकान पर लगाएं या WhatsApp पर भेजें—स्कैन करते ही सीधे आपकी दुकान खुलेगी:</p>
+        <input type="text" class="inp" id="shopSlugInp" placeholder="दुकान का नाम लिखें (उदा. Sharma-Electronics)" />
+        <button class="btn-primary" style="background:#1e1b4b;" onclick="generateSellerQr()">📱 मेरी दुकान का QR व लिंक बनाएं</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-bg" id="loginModal">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <span>🔑 Login व अपनी भूमिका / डैशबोर्ड चुनें</span>
+        <button style="background:none; border:none; color:#fff; font-weight:900; cursor:pointer;" onclick="closeLoginModal()">✕</button>
+      </div>
+      <div class="modal-bd">
+        <input type="text" class="inp" id="loginNameInp" placeholder="आपका नाम / दुकान का नाम (उदा. राजेश शर्मा)" />
+        <input type="tel" class="inp" id="loginPhoneInp" placeholder="मोबाइल नंबर (98XXXXXXXX)" />
+        <div class="role-cards-grid">
+          <div class="r-tile" onclick="completeLogin('दुकानदार', 'seller-panel')">🏪<br><strong>दुकानदार</strong><br><small>सेल व ऑफर पैनल</small></div>
+          <div class="r-tile" onclick="completeLogin('ग्राहक', 'market')">👤<br><strong>ग्राहक</strong><br><small>सीधा बाज़ार</small></div>
+          <div class="r-tile" onclick="completeLogin('Self Foundation', 'foundation')">🤝<br><strong>Self Foundation</strong><br><small>Section 8 डैशबोर्ड</small></div>
+          <div class="r-tile" onclick="completeLogin('फोटो स्टूडियो', 'studio')">📸<br><strong>स्टूडियो</strong><br><small>पासपोर्ट शीट</small></div>
+          <div class="r-tile" onclick="completeLogin('कारीगर', 'seller-panel')">🔧<br><strong>कारीगर</strong><br><small>सर्विस लिस्टिंग</small></div>
+          <div class="r-tile" onclick="completeLogin('प्रोफेशनल', 'seller-panel')">🩺<br><strong>प्रोफेशनल</strong><br><small>परामर्श सेवा</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZOOM IN / ZOOM OUT MODAL -->
+  <div class="modal-bg" id="zoomModal">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <span>प्रोडक्ट प्रीव्यू (Zoom In / Out)</span>
+        <button style="background:none; border:none; color:#fff; font-weight:900; cursor:pointer;" onclick="closeZoomModal()">✕</button>
+      </div>
+      <div class="modal-bd">
+        <div style="display:flex; justify-content:center; gap:8px; margin-bottom:8px;">
+          <button class="mini-cart" style="padding:5px 12px;" onclick="adjustZoom(-0.25)">➖ Zoom Out</button>
+          <button class="mini-cart" style="padding:5px 12px;" onclick="resetZoom()">100%</button>
+          <button class="mini-buy" style="padding:5px 12px;" onclick="adjustZoom(0.25)">➕ Zoom In</button>
+        </div>
+        <div class="zoom-stage">
+          <div id="zoomTarget">
+            <div id="zIcon" style="font-size:4.2rem;">📱</div>
+            <div id="zName" style="font-size:1.1rem; font-weight:900; margin:5px 0;"></div>
+            <div id="zSeller" style="font-size:0.85rem; color:#64748b; margin-bottom:5px;"></div>
+            <div id="zPrice" style="font-size:1.15rem; font-weight:900; color:#16a34a;"></div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="mini-cart" style="padding:8px;" onclick="addCart(); closeZoomModal();">+ Cart में जोड़ें</button>
+          <button class="btn-primary" id="zBuyBtn">📞 सीधा संपर्क करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Ready!</div>
+
+  <script>
+    let cartCount = 0, activeCat = 'All', expandedCats = {}, slideTick = 0, currentZoom = 1, loggedUser = null;
+    const tNow = Date.now();
+
+    let products = [
+      { id: 1, isSale: true, endsAt: tNow + 7200000, cat: 'Mobiles & Tech', disc: '-50%', icon: '🎧', bg: '#e0f2fe', title: 'Sony WH-1000XM5 (2h सेल)', seller: 'AudioHub Delhi', price: 17490, old: 34990 },
+      { id: 2, isSale: true, endsAt: tNow + 86400000, cat: 'Mobiles & Tech', disc: '-40%', icon: '📱', bg: '#eef2ff', title: 'iPhone 15 128GB (1d सेल)', seller: 'Aarav Mobiles', price: 47900, old: 79900 },
+      { id: 3, isSale: true, endsAt: tNow + 345600000, cat: 'Fashion & Rental', disc: '-50%', icon: '👑', bg: '#f3e8ff', title: 'ब्राइडल लहंगा रेंटल (4d सेल)', seller: 'Royal Rental', price: 499, old: 999 },
+      
+      { id: 5, isSale: true, endsAt: tNow + 86400000, cat: 'Fashion & Rental', disc: '-50%', icon: '💇‍♀️', bg: '#fce7f3', title: 'ब्राइडल मेकअप व चोटी', seller: 'Priya Parlour', price: 499, old: 999 },
+      { id: 6, isSale: true, endsAt: tNow + 345600000, cat: 'Services & Kirana', disc: '-40%', icon: '🪔', bg: '#ffedd5', title: 'पूजा-पाठ पंडित व किट', seller: 'शास्त्री जी', price: 451, old: 750 },
+      { id: 7, isSale: true, endsAt: tNow + 7200000, cat: 'Mobiles & Tech', disc: '-49%', icon: '⌚', bg: '#e0e7ff', title: 'Galaxy Watch 6 Classic', seller: 'GadgetWorld', price: 18999, old: 36999 },
+      { id: 8, isSale: true, endsAt: tNow + 86400000, cat: 'Fashion & Rental', disc: '-60%', icon: '🧥', bg: '#f1f5f9', title: 'Winter Fleece Hoodie', seller: 'KalaStreet', price: 799, old: 1999 },
+
+      { id: 11, cat: 'Mobiles & Tech', disc: '-25%', icon: '🔋', bg: '#e0f2fe', title: '20000mAh PowerBank', seller: 'Metro Telecom', price: 1299, old: 1799 },
+      { id: 12, cat: 'Mobiles & Tech', disc: '-30%', icon: '📲', bg: '#eef2ff', title: 'OnePlus Nord CE4 5G', seller: 'City Mobile', price: 21999, old: 29999 },
+      { id: 13, cat: 'Mobiles & Tech', disc: '-40%', icon: '🔌', bg: '#dcfce7', title: '65W Fast Charger', seller: 'Gadget Point', price: 899, old: 1499 },
+      { id: 14, cat: 'Mobiles & Tech', disc: '-35%', icon: '🎧', bg: '#fce7f3', title: 'Buds Pro TWS', seller: 'SoundZone', price: 1499, old: 2299 },
+      { id: 15, cat: 'Mobiles & Tech', disc: '-49%', icon: '⌚', bg: '#e0e7ff', title: 'Galaxy Watch 6', seller: 'GadgetWorld', price: 18999, old: 36999 },
+      { id: 16, cat: 'Mobiles & Tech', disc: '-42%', icon: '🔊', bg: '#fef3c7', title: 'JBL Party Speaker', seller: 'AudioHub', price: 11500, old: 19999 },
+      { id: 17, cat: 'Mobiles & Tech', disc: '-38%', icon: '💻', bg: '#e2e8f0', title: 'ASUS VivoBook i5', seller: 'TechMart', price: 42990, old: 68990 },
+      { id: 18, cat: 'Mobiles & Tech', disc: '-45%', icon: '📷', bg: '#dbeafe', title: '4K Smart Wi-Fi Cam', seller: 'SafeHome', price: 1599, old: 2899 },
+
+      { id: 21, cat: 'Fashion & Rental', disc: '-60%', icon: '🧥', bg: '#f1f5f9', title: 'Winter Fleece Hoodie', seller: 'KalaStreet', price: 799, old: 1999 },
+      { id: 22, cat: 'Fashion & Rental', disc: '-61%', icon: '👟', bg: '#fee2e2', title: 'Nike Air Running Shoes', seller: 'Kabir Shoes', price: 3499, old: 8995 },
+      { id: 23, cat: 'Fashion & Rental', disc: '-50%', icon: '👗', bg: '#fce7f3', title: 'बनारसी सिल्क साड़ी', seller: 'राजधानी वस्त्र', price: 1499, old: 2999 },
+      { id: 24, cat: 'Fashion & Rental', disc: 'Rental', icon: '🤵', bg: '#f3e8ff', title: 'दूल्हा शेरवानी रेंटल', seller: 'Royal Rental', price: 799, old: 2000 },
+      { id: 25, cat: 'Fashion & Rental', disc: 'Rental', icon: '💍', bg: '#fef3c7', title: 'ब्राइडल ज्वेलरी सेट', seller: 'Alankar Hub', price: 399, old: 1200 },
+      { id: 26, cat: 'Fashion & Rental', disc: '-45%', icon: '👜', bg: '#ffedd5', title: 'लेदर ऑफिस बैग', seller: 'Craft India', price: 899, old: 1699 },
+      { id: 27, cat: 'Fashion & Rental', disc: '-50%', icon: '🕶️', bg: '#e0f2fe', title: 'UV Polarized चश्मा', seller: 'Optic Care', price: 499, old: 999 },
+      { id: 28, cat: 'Fashion & Rental', disc: '-40%', icon: '🧣', bg: '#dcfce7', title: 'कश्मीरी गर्म शॉल', seller: 'Winter Mart', price: 699, old: 1199 },
+
+      { id: 31, cat: 'Services & Kirana', disc: '-30%', icon: '👔', bg: '#dcfce7', title: 'ड्राई क्लीनिंग पैक', seller: 'Sparkle Clean', price: 149, old: 220 },
+      { id: 32, cat: 'Services & Kirana', disc: 'Fresh', icon: '🛒', bg: '#dcfce7', title: 'शुद्ध राशन व दाल किट', seller: 'शर्मा किराना', price: 1450, old: 1750 },
+      { id: 33, cat: 'Services & Kirana', disc: 'Live', icon: '🪔', bg: '#ffedd5', title: 'पंडित जी व पूजा किट', seller: 'शास्त्री जी', price: 451, old: 750 },
+      { id: 34, cat: 'Services & Kirana', disc: 'Direct', icon: '🔧', bg: '#fef3c7', title: 'AC / फ्रिज रिपेयर', seller: 'विकास मैकेनिक', price: 249, old: 499 },
+      { id: 35, cat: 'Services & Kirana', disc: '24x7', icon: '🚑', bg: '#fee2e2', title: 'आपातकालीन एम्बुलेंस', seller: 'Seva Kendra', price: 0, old: 500 },
+      { id: 36, cat: 'Services & Kirana', disc: '-50%', icon: '🧴', bg: '#fce7f3', title: 'हर्बल फेशियल किट', seller: 'PureSkin', price: 349, old: 699 },
+      { id: 37, cat: 'Services & Kirana', disc: '-45%', icon: '💅', bg: '#f3e8ff', title: 'मेहंदी व नेल आर्ट', seller: 'नेहा स्टूडियो', price: 399, old: 750 },
+      { id: 38, cat: 'Services & Kirana', disc: '-52%', icon: '🚲', bg: '#e0f2fe', title: 'Hybrid Gear Cycle', seller: 'अमित (Owner)', price: 5800, old: 12000 }
+    ];
+
+    const catList = ['Mobiles & Tech', 'Fashion & Rental', 'Services & Kirana'];
+
+    function formatClock(endMs) {
+      const s = Math.max(0, Math.floor((endMs - Date.now()) / 1000));
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      const p = (n) => String(n).padStart(2, '0');
+      return d > 0 ? `${d}d ${p(h)}:${p(m)}:${p(sec)}` : `${p(h)}:${p(m)}:${p(sec)}`;
+    }
+    function rotateArr(arr, off, count) {
+      if (arr.length <= count) return arr;
+      const res = [];
+      for (let i = 0; i < count; i++) res.push(arr[(off + i) % arr.length]);
+      return res;
+    }
+
+    function renderCatChips() {
+      document.getElementById('catChipsRow').innerHTML = ['All', ...catList]
+        .map((c) => `<button class="c-chip ${activeCat === c ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>`).join('');
+    }
+    window.toggleCatDrawer = () => document.getElementById('catDrawer').classList.toggle('open');
+    window.selectCat = (c) => { activeCat = c; if (c !== 'All') expandedCats[c] = true; renderCatChips(); renderAllRows(); document.getElementById('catDrawer').classList.remove('open'); };
+    window.resetHome = () => { activeCat = 'All'; expandedCats = {}; showView('market'); renderCatChips(); renderAllRows(); };
+
+    // Top 8 Zero-Gap Sale Row
+    function renderTop8() {
+      const sales = products.filter((x) => x.isSale);
+      const eight = rotateArr(sales, slideTick, 8);
+      document.getElementById('top8SaleRow').innerHTML = eight.map((it) => `
+        <div class="zg-card" onclick="openZoom(${it.id})">
+          <div>
+            <div class="zg-thumb" style="background:${it.bg};">
+              <span class="zg-disc">${it.disc}</span>
+              <span>${it.icon}</span>
+              <span class="clock-pill" data-end="${it.endsAt}">⏱️ ${formatClock(it.endsAt)}</span>
+            </div>
+            <div class="zg-title">${it.title}</div>
+            <div class="zg-sub">🏪 ${it.seller}</div>
+          </div>
+          <div>
+            <div class="zg-price-line"><span class="zg-now">₹${it.price.toLocaleString('en-IN')}</span><span class="zg-old">₹${it.old}</span></div>
+            <div class="zg-btns" onclick="event.stopPropagation()">
+              <button class="mini-cart" onclick="addCart()">+ Cart</button>
+              <button class="mini-buy" onclick="directCall('${it.title}','${it.seller}')">Buy</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Category Rows (8 Zero-Gap Items Each)
+    function renderAllRows() {
+      const q = document.getElementById('searchInp').value.trim().toLowerCase();
+      const list = activeCat === 'All' ? catList : [activeCat];
+      document.getElementById('categoryRowsWrap').innerHTML = list.map((c) => {
+        const items = products.filter((p) => p.cat === c && (!q || p.title.toLowerCase().includes(q) || p.seller.toLowerCase().includes(q)));
+        if (!items.length) return '';
+        const isAll = !!expandedCats[c] || activeCat !== 'All';
+        const shown = isAll ? items : rotateArr(items, slideTick, 8);
+        return `
+          <div class="row-strip-bar">
+            <span>${c}</span>
+            <button class="btn-all-mini" onclick="toggleCatAll('${c}')">${isAll ? 'स्लाइडर ↑' : 'All (' + items.length + ') →'}</button>
+          </div>
+          <div class="zero-gap-grid">
+            ${shown.map((it) => `
+              <div class="zg-card" onclick="openZoom(${it.id})">
+                <div>
+                  <div class="zg-thumb" style="background:${it.bg};">
+                    <span class="zg-disc">${it.disc}</span>
+                    <span>${it.icon}</span>
+                  </div>
+                  <div class="zg-title">${it.title}</div>
+                  <div class="zg-sub">${it.seller}</div>
+                </div>
+                <div>
+                  <div class="zg-price-line"><span class="zg-now">${it.price === 0 ? 'निःशुल्क' : '₹' + it.price.toLocaleString('en-IN')}</span><span class="zg-old">₹${it.old}</span></div>
+                  <div class="zg-btns" onclick="event.stopPropagation()">
+                    <button class="mini-cart" onclick="addCart()">+ Cart</button>
+                    <button class="mini-buy" onclick="directCall('${it.title}','${it.seller}')">Buy</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+    window.toggleCatAll = (c) => { expandedCats[c] = !expandedCats[c]; renderAllRows(); };
+
+    // Live 1s Clock & 4.5s Dual Banner + 8-Card Auto-Sliders
+    setInterval(() => {
+      document.querySelectorAll('.clock-pill').forEach((el) => { el.textContent = '⏱️ ' + formatClock(Number(el.dataset.end)); });
+    }, 1000);
+
+    let bTurn = 0;
+    setInterval(() => {
+      bTurn = 1 - bTurn;
+      document.getElementById('leftBanner').style.background = bTurn === 0
+        ? 'linear-gradient(120deg, #1e1b4b 0%, #3730a3 55%, #be185d 100%)'
+        : 'linear-gradient(120deg, #7e22ce 0%, #be185d 55%, #ea580c 100%)';
+      document.getElementById('lTitle').textContent = bTurn === 0
+        ? 'भारत का अपना सीधा सुपर-बाज़ार — 0% कमीशन!'
+        : '40% - 50% महा-बचत ऑफ़र — सीधे दुकानदार से जुड़ें!';
+
+      document.getElementById('rightBanner').style.background = bTurn === 0
+        ? 'linear-gradient(120deg, #065f46 0%, #0d9488 55%, #0284c7 100%)'
+        : 'linear-gradient(120deg, #0f172a 0%, #1d4ed8 55%, #0d9488 100%)';
+      document.getElementById('rTitle').textContent = bTurn === 0
+        ? 'शादी रेंटल, पार्लर, पूजा किट व स्थानीय सेवाएँ लाइव!'
+        : 'बोलकर खोजें (🎙️) या आवाज़ में सुनें (🔊) — तुरंत पासपोर्ट फोटो शीट!';
+
+      slideTick++;
+      renderTop8();
+      renderAllRows();
+    }, 4500);
+
+    // Voice Search & Voice Output
+    window.startVoiceSearch = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast('🎙️ कृपया सर्च बॉक्स में टाइप करें।');
+      const rec = new SR(); rec.lang = 'hi-IN'; toast('🎙️ बोलिए...');
+      rec.onresult = (e) => { document.getElementById('searchInp').value = e.results[0][0].transcript; renderAllRows(); };
+      rec.start();
+    };
+    window.speakOffers = () => {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance('Self Marketplace में आपका स्वागत है। आज चुनिंदा उत्पादों पर 40 से 50 प्रतिशत छूट और लाइव घड़ी सेल चल रही है।');
+      msg.lang = 'hi-IN'; window.speechSynthesis.speak(msg);
+      toast('🔊 ऑफ़र सुनाए जा रहे हैं...');
+    };
+
+    // Login & Seller Panel
+    window.openLoginModal = () => document.getElementById('loginModal').classList.add('open');
+    window.closeLoginModal = () => document.getElementById('loginModal').classList.remove('open');
+    window.completeLogin = (roleLabel, targetView) => {
+      const name = document.getElementById('loginNameInp').value.trim() || 'राजेश (Member)';
+      loggedUser = { name, role: roleLabel };
+      const btn = document.getElementById('loginBtn');
+      btn.classList.add('logged');
+      btn.textContent = '👤 ' + name.split(' ')[0];
+      document.getElementById('sellerPanelWelcome').textContent = `${name} — ${roleLabel} कंट्रोल पैनल`;
+      closeLoginModal(); showView(targetView); toast(`✅ लॉगिन सफल: ${name}`);
+    };
+
+    window.sellerLaunchSale = () => {
+      const title = document.getElementById('sProdName').value.trim();
+      const price = Number(document.getElementById('sProdPrice').value);
+      const old = Number(document.getElementById('sProdOld').value) || Math.round(price * 1.5);
+      const dur = Number(document.getElementById('sProdDur').value);
+      if (!title || !price) return alert('प्रोडक्ट का नाम और कीमत भरें।');
+      const pct = Math.max(10, Math.round(((old - price) / old) * 100));
+      products.unshift({ id: Date.now(), isSale: true, endsAt: Date.now() + dur * 1000, cat: 'Mobiles & Tech', disc: `-${pct}%`, icon: '🔥', bg: '#fef3c7', title, seller: loggedUser ? loggedUser.name : 'Seller', price, old });
+      renderTop8(); renderAllRows(); showView('market'); toast('⚡ लाइव घड़ी सेल शुरू हो गई!');
+    };
+
+    window.publishFreeOffer = () => {
+      const txt = document.getElementById('freeOfferInput').value.trim();
+      if (!txt) return alert('ऑफ़र संदेश लिखें।');
+      const mq = document.getElementById('freeOfferMarquee');
+      mq.innerHTML = `<span class="free-pill">नया निःशुल्क ऑफ़र</span> 🔥 ${txt} &nbsp;&nbsp;|&nbsp;&nbsp; ` + mq.innerHTML;
+      document.getElementById('freeOfferInput').value = ''; showView('market'); toast('📢 ऑफ़र पट्टी में जुड़ गया!');
+    };
+
+    // Zoom Inspector
+    window.openZoom = (id) => {
+      const it = products.find((x) => x.id === id); if (!it) return;
+      currentZoom = 1; document.getElementById('zoomTarget').style.transform = 'scale(1)';
+      document.getElementById('zIcon').textContent = it.icon;
+      document.getElementById('zName').textContent = it.title;
+      document.getElementById('zSeller').textContent = 'विक्रेता: ' + it.seller;
+      document.getElementById('zPrice').textContent = it.price === 0 ? 'निःशुल्क सेवा' : `₹${it.price.toLocaleString('en-IN')} (MRP ₹${it.old})`;
+      document.getElementById('zBuyBtn').onclick = () => { closeZoomModal(); directCall(it.title, it.seller); };
+      document.getElementById('zoomModal').classList.add('open');
+    };
+    window.closeZoomModal = () => document.getElementById('zoomModal').classList.remove('open');
+    window.adjustZoom = (d) => { currentZoom = Math.min(2.2, Math.max(0.6, currentZoom + d)); document.getElementById('zoomTarget').style.transform = `scale(${currentZoom})`; };
+    window.resetZoom = () => { currentZoom = 1; document.getElementById('zoomTarget').style.transform = 'scale(1)'; };
+
+    window.addCart = () => { cartCount++; document.getElementById('cartCount').textContent = cartCount; toast('🛒 Cart (' + cartCount + ')'); };
+    window.directCall = (t, s) => { if (t.includes('Passport')) return showView('studio'); alert(`🔔 सीधा संपर्क:\n"${t}" के लिए ${s} को कॉल घंटी भेज दी गई है।`); };
+    window.showView = (v) => { document.querySelectorAll('.sub-view').forEach((e) => e.classList.toggle('active', e.id === 'view-' + v)); window.scrollTo(0, 0); };
+    window.toast = (m) => { const el = document.getElementById('toast'); el.textContent = m; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 2400); };
+    document.getElementById('searchInp').oninput = renderAllRows;
+
+    document.getElementById('pFile').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.getElementById('pCanvas'), ctx = c.getContext('2d');
+        c.width = 1200; c.height = 850; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1200, 850);
+        for (let r = 0; r < 2; r++) for (let col = 0; col < 4; col++) { ctx.drawImage(img, 32 + col * 292, 65 + r * 390, 260, 330); ctx.strokeRect(32 + col * 292, 65 + r * 390, 260, 330); }
+      };
+      img.src = URL.createObjectURL(f);
+    };
+
+    renderCatChips();
+    renderTop8();
+    renderAllRows();
+  </script>
+  <!-- QR CODE & DIRECT STORE LINK MODAL -->
+  <div class="modal-bg" id="qrModal">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <span id="qrModalTitle">📱 मोबाइल पर खोलें (QR Code & Link)</span>
+        <button style="background:none; border:none; color:#fff; font-weight:900; cursor:pointer;" onclick="document.getElementById('qrModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-bd" style="text-align:center;">
+        <div id="qrSubtitle" style="font-size:0.84rem; color:#475569; margin-bottom:8px;">दूसरे मोबाइल के कैमरे से स्कैन करें या नीचे दिया लिंक खोलें:</div>
+        <div style="background:#fff; border:2px solid #0f172a; border-radius:12px; padding:12px; display:inline-block; margin-bottom:8px;">
+          <img id="qrImg" src="" alt="QR Code" style="width:180px; height:180px; display:block;" />
+        </div>
+        <div id="qrUrlBox" style="background:#f1f5f9; padding:7px 10px; border-radius:7px; font-size:0.8rem; font-weight:800; word-break:break-all; margin-bottom:9px; border:1px dashed #94a3b8;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="mini-cart" style="padding:8px; font-size:0.85rem;" onclick="copyQrLink()">📋 लिंक कॉपी करें</button>
+          <button class="btn-primary" style="background:#16a34a;" onclick="downloadQrPng()">⬇️ QR डाउनलोड करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeQrUrl = '';
+    window.openQrModal = (mode, customShop) => {
+      const origin = window.location.origin;
+      if (mode === 'shop' && customShop) {
+        activeQrUrl = origin + '/?shop=' + encodeURIComponent(customShop);
+        document.getElementById('qrModalTitle').textContent = '🏪 ' + customShop + ' — डायरेक्ट दुकान QR';
+        document.getElementById('qrSubtitle').textContent = 'इस QR कोड को स्कैन करते ही किसी भी ब्राउज़र में सीधे "' + customShop + '" की दुकान खुलेगी:';
+      } else {
+        activeQrUrl = origin + '/';
+        document.getElementById('qrModalTitle').textContent = '📱 Self. सुपर-ऐप QR कोड (मोबाइल पर खोलें)';
+        document.getElementById('qrSubtitle').textContent = 'एक ही Wi-Fi पर जुड़े दूसरे मोबाइल के कैमरे से स्कैन करें (localhost की जगह कंप्यूटर का IP डालकर भी खोल सकते हैं):';
+      }
+      document.getElementById('qrUrlBox').textContent = activeQrUrl;
+      document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=1e1b4b&bgcolor=ffffff&margin=8&data=' + encodeURIComponent(activeQrUrl);
+      document.getElementById('qrModal').classList.add('open');
+    };
+    window.generateSellerQr = () => {
+      const s = (document.getElementById('shopSlugInp').value.trim() || (loggedUser ? loggedUser.name : 'My-Shop'));
+      openQrModal('shop', s);
+    };
+    window.copyQrLink = () => {
+      navigator.clipboard && navigator.clipboard.writeText(activeQrUrl);
+      toast('📋 लिंक कॉपी हो गया: ' + activeQrUrl);
+    };
+    window.downloadQrPng = () => {
+      const a = document.createElement('a');
+      a.href = document.getElementById('qrImg').src;
+      a.target = '_blank';
+      a.download = 'Self-QR-Code.png';
+      a.click();
+    };
+    // यदि कोई ?shop= लिंक या QR कोड से सीधे दुकान खोले
+    (function checkDirectShopParam() {
+      const sp = new URLSearchParams(window.location.search).get('shop');
+      if (sp) {
+        document.getElementById('lTag').textContent = '🏪 DIRECT VERIFIED STOREFRONT';
+        document.getElementById('lTitle').textContent = sp + ' — डायरेक्ट ऑनलाइन दुकान';
+        document.getElementById('lDesc').textContent = 'आप सीधे "' + sp + '" की दुकान देख रहे हैं • 0% कमीशन • सीधा संपर्क।';
+        document.getElementById('searchInp').value = sp.replace(/-/g, ' ');
+        setTimeout(() => { if (typeof renderAllRows === 'function') renderAllRows(); }, 200);
+      }
+    })();
+  </script>
+</body>
+</html>
