@@ -1,27 +1,26 @@
 ﻿(function() {
   const LANGS = [
-    { code: 'hi', label: '🇮🇳 हिंदी' },
-    { code: 'en', label: '🇬🇧 English' },
-    { code: 'gu', label: '🇮🇳 ગુજરાતી' },
-    { code: 'pa', label: '🇮🇳 ਪੰਜਾਬੀ' },
-    { code: 'mr', label: '🇮🇳 मराठी' },
-    { code: 'bn', label: '🇮🇳 বাংলা' },
-    { code: 'ta', label: '🇮🇳 தமிழ்' },
-    { code: 'te', label: '🇮🇳 తెలుగు' },
-    { code: 'ur', label: '🇮🇳 اردو' },
-    { code: 'ja', label: '🇯🇵 日本語' },
-    { code: 'ar', label: '🇦🇪 العربية' },
-    { code: 'es', label: '🇪🇸 Español' },
-    { code: 'fr', label: '🇫🇷 Français' }
+    { code: 'hi', label: '🇮🇳 हिंदी', short: 'हिंदी' },
+    { code: 'en', label: '🇬🇧 English', short: 'English' },
+    { code: 'gu', label: '🇮🇳 ગુજરાતી', short: 'ગુજરાતી' },
+    { code: 'pa', label: '🇮🇳 ਪੰਜਾਬੀ', short: 'ਪੰਜਾਬੀ' },
+    { code: 'mr', label: '🇮🇳 मराठी', short: 'मराठी' },
+    { code: 'bn', label: '🇮🇳 বাংলা', short: 'বাংলা' },
+    { code: 'ta', label: '🇮🇳 தமிழ்', short: 'தமிழ்' },
+    { code: 'te', label: '🇮🇳 తెలుగు', short: 'తెలుగు' },
+    { code: 'ur', label: '🇮🇳 اردو', short: 'اردو' },
+    { code: 'ja', label: '🇯🇵 日本語', short: '日本語' },
+    { code: 'ar', label: '🇦🇪 العربية', short: 'العربية' },
+    { code: 'es', label: '🇪🇸 Español', short: 'Español' },
+    { code: 'fr', label: '🇫🇷 Français', short: 'Français' }
   ];
 
   const DICT = {
     en: {
-      'बोलें': 'Speak', 'कैटेगरी': 'Categories', 'सुनें': 'Listen', 'हिंदी': 'English',
-      'शादी रेंटल, पार्लर, पूजा किट व स्थानीय सेवाएँ लाइव!': 'Wedding Rentals, Parlor, Puja Kits & Local Services Live!',
+      'बोलें': 'Speak', 'कैटेगरी': 'Categories', 'सुनें': 'Listen',
+      'बोलकर खोजें या आवाज़ में सुनें — तुरंत पासपोर्ट फोटो शीट!': 'Search by voice or listen — Instant Passport Photo Sheet!',
       'बोलकर खोजें या आवाज़ में सुनें — हर दुकानदार की लाइव घड़ी सेल के साथ।': 'Search by voice or listen — with live shopkeeper clock sales.',
       'किसी भी कार्ड पर क्लिक कर Zoom In / Out करें': 'Click any card to Zoom In / Out',
-      'ऑटो-स्लाइडर': 'Auto-Slider',
       'ब्राइडल लहंगा रेंटल (4d सेल)': 'Bridal Lehenga Rental (4d Sale)',
       'ब्राइडल मेकअप व चोटी': 'Bridal Makeup & Hair',
       'पूजा-पाठ पंडित व किट': 'Puja Pandit & Kit',
@@ -30,8 +29,9 @@
       'दूल्हा शेरवानी रेंटल': 'Groom Sherwani Rental'
     },
     gu: {
-      'बोलें': 'બોલો', 'कैटेगरी': 'કેટેગરી', 'सुनें': 'સાંભળો', 'हिंदी': 'ગુજરાતી',
-      'शादी रेंटल, पार्लर, पूजा किट व स्थानीय सेवाएँ लाइव!': 'લગ્ન રેન્ટલ, પાર્લર, પૂજા કિટ અને સ્થાનિક સેવાઓ લાઇવ!',
+      'बोलें': 'બોલો', 'कैटेगरी': 'કેટેગરી', 'सुनें': 'સાંભળો',
+      'बोलकर खोजें या आवाज़ में सुनें — तुरंत पासपोर्ट फोटो शीट!': 'બોલીને શોધો અથવા અવાજમાં સાંભળો — તરત પાસપોર્ટ ફોટો શીટ!',
+      'बोलकर खोजें या आवाज़ में सुनें — हर दुकानदार की लाइव घड़ी सेल के साथ।': 'બોલીને શોધો અથવા અવાજમાં સાંભળો — દરેક દુકાનદારના લાઇવ સેલ સાથે.',
       'किसी भी कार्ड पर क्लिक कर Zoom In / Out करें': 'કોઈપણ કાર્ડ પર ક્લિક કરીને Zoom In / Out કરો',
       'ब्राइडल लहंगा रेंटल (4d सेल)': 'બ્રાઇડલ લહેંગા રેન્ટલ (4d સેલ)',
       'ब्राइडल मेकअप व चोटी': 'બ્રાઇડલ મેકઅપ અને ચોટી',
@@ -42,8 +42,9 @@
       'Buy': 'ખરીદો'
     },
     ja: {
-      'बोलें': '話す', 'कैटेगरी': 'カテゴリー', 'सुनें': '聞く', 'हिंदी': '日本語',
-      'शादी रेंटल, पार्लर, पूजा किट व स्थानीय सेवाएँ लाइव!': '結婚式レンタル・パーラー・プージャキット＆地域サービス配信中！',
+      'बोलें': '話す', 'कैटेगरी': 'カテゴリー', 'सुनें': '聞く',
+      'बोलकर खोजें या आवाज़ में सुनें — तुरंत पासपोर्ट फोटो शीट!': '音声検索＆音声案内 — 即時パスポート写真シート！',
+      'बोलकर खोजें या आवाज़ में सुनें — हर दुकानदार की लाइव घड़ी सेल के साथ।': '音声検索＆音声案内 — 全店舗のライブタイムセール開催中。',
       'किसी भी कार्ड पर क्लिक कर Zoom In / Out करें': 'カードをクリックして拡大・縮小',
       'ब्राइडल लहंगा रेंटल (4d सेल)': 'ブライダルレヘンガレンタル (4日間セール)',
       'ब्राइडल मेकअप व चोटी': 'ブライダルメイク＆ヘアセット',
@@ -84,18 +85,18 @@
     document.body.appendChild(box);
   }
 
-  function bindHeaderButtons() {
+  function translateNow() {
+    const lang = (localStorage.getItem('self_lang') || 'hi').toLowerCase();
+    const activeObj = LANGS.find(x => x.code === lang) || LANGS[0];
+
     document.querySelectorAll('header button, nav button').forEach(btn => {
       const t = (btn.textContent || '').trim();
       if (/हिंदी|English|ગુજરાતી|ਪੰਜਾਬੀ|मराठी|বাংলা|தமிழ்|తెలుగు|اردو|日本語|العربية|Español|Français/.test(t) || btn.id === 'btnLangVoice') {
+        btn.innerHTML = '🌐 ' + activeObj.short;
         btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openLangPicker(); };
       }
     });
-  }
 
-  function translateNow() {
-    bindHeaderButtons();
-    const lang = (localStorage.getItem('self_lang') || 'hi').toLowerCase();
     const map = DICT[lang];
     if (!map) return;
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
@@ -108,5 +109,5 @@
     }
   }
 
-  setInterval(translateNow, 700);
+  setInterval(translateNow, 600);
 })();
