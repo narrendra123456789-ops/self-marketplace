@@ -22,14 +22,20 @@ app.post('/api/validate-role', (req, res) => {
   res.json(isRoleAllowed(req.body.role));
 });
 
-const fs = require('fs');
-const path = require('path');
-const SITE_CFG_FILE = path.join(__dirname, 'config', 'live-site-config.json');
-if (!fs.existsSync(path.join(__dirname, 'config'))) fs.mkdirSync(path.join(__dirname, 'config'), { recursive: true });
+try {
+    fs.writeFileSync(SITE_CFG_FILE, JSON.stringify(req.body || {}, null, 2), 'utf8');
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ ok: false, msg: e.message });
+  }
+});
 
 app.get('/api/site-config', (req, res) => {
   try {
-    if (fs.existsSync(SITE_CFG_FILE)) return res.json(JSON.parse(fs.readFileSync(SITE_CFG_FILE, 'utf8')));
+    const _fs = require('fs');
+    const _path = require('path');
+    const cfgFile = _path.join(__dirname, 'config', 'live-site-config.json');
+    if (_fs.existsSync(cfgFile)) return res.json(JSON.parse(_fs.readFileSync(cfgFile, 'utf8')));
   } catch (e) {}
   res.json({});
 });
@@ -38,7 +44,11 @@ app.post('/api/site-config', express.json({ limit: '10mb' }), (req, res) => {
   const pin = req.headers['x-admin-pin'];
   if (pin !== 'Self@2026') return res.status(403).json({ ok: false, msg: 'गलत एडमिन पिन!' });
   try {
-    fs.writeFileSync(SITE_CFG_FILE, JSON.stringify(req.body || {}, null, 2), 'utf8');
+    const _fs = require('fs');
+    const _path = require('path');
+    const cfgDir = _path.join(__dirname, 'config');
+    if (!_fs.existsSync(cfgDir)) _fs.mkdirSync(cfgDir, { recursive: true });
+    _fs.writeFileSync(_path.join(cfgDir, 'live-site-config.json'), JSON.stringify(req.body || {}, null, 2), 'utf8');
     res.json({ ok: true });
   } catch (e) {
     res.status(500).json({ ok: false, msg: e.message });
