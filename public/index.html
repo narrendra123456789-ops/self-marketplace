@@ -235,17 +235,7 @@
           <button class="voice-btn" onclick="startVoiceSearch()">🎙️ बोलें</button>
         </div>
         <button class="cat-drop-btn" onclick="toggleCatDrawer()">📂 कैटेगरी ▾</button> <button type="button" id="smOwnLangBtn" class="notranslate" translate="no" onclick="SelfCore.openModal('modLangVoice')" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;">🌐 <span id="hdrLangText" class="notranslate" translate="no">हिंदी</span></button>
-<div id="google_translate_element" style="position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;"></div>
-<script>
-  function googleTranslateElementInit() {
-    new google.translate.TranslateElement({
-      pageLanguage: 'hi',
-      includedLanguages: 'hi,en,pa,bn,mr,gu,ta,te,kn,ml,ur,ar,fr,es,de,ja,ko,zh-CN,ru',
-      autoDisplay: false
-    }, 'google_translate_element');
-  }
-</script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script> </div>
+</div>
 
       <div class="right-cluster">
         <button class="btn-tts" onclick="speakOffers()">🔊 सुनें</button>
@@ -902,292 +892,143 @@
     if (saved && document.getElementById('hdrLangText')) document.getElementById('hdrLangText').textContent = saved;
   });
 </script>
-<div id="smUserDashboardPanel" style="display:none;max-width:960px;margin:10px auto;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(6,95,70,0.08);">
+<!-- फ्रेश यूज़र डैशबोर्ड (केवल लॉगिन के बाद दिखेगा) -->
+<div id="smUserDashboardPanel" style="display:none;max-width:1100px;margin:10px auto;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(6,95,70,0.08);">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
     <div style="font-weight:800;color:#065f46;font-size:0.95rem;">
-      👤 यूज़र डैशबोर्ड • सक्रिय भूमिका: <span id="smDashRoleBadge" style="background:#059669;color:#fff;padding:2px 9px;border-radius:999px;font-size:0.78rem;">ग्राहक</span>
+      👤 <span id="smDashUserName">यूज़र</span> • <span style="font-weight:600;">यूज़र डैशबोर्ड</span> • सक्रिय भूमिका:
+      <span id="smDashRoleBadge" style="background:#059669;color:#fff;padding:2px 10px;border-radius:999px;font-size:0.78rem;">-</span>
     </div>
     <div style="display:flex;gap:6px;">
-      <button onclick="SelfCore.openModal('modAuthRole')" style="background:#047857;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:0.76rem;font-weight:700;cursor:pointer;">🔄 रोल बदलें</button>
-      <button onclick="smLogoutDashboard()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:0.76rem;font-weight:700;cursor:pointer;">लॉगआउट</button>
+      <button type="button" onclick="openRoleSwitchOnly()" style="background:#047857;color:#fff;border:none;border-radius:8px;padding:6px 11px;font-size:0.78rem;font-weight:700;cursor:pointer;">🔄 रोल बदलें</button>
+      <button type="button" onclick="smFullLogoutAll()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 11px;font-size:0.78rem;font-weight:700;cursor:pointer;">🚪 लॉगआउट</button>
     </div>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;">
-    <button onclick="SelfCore.openModal('modRapidoRing')" style="background:#d97706;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🔔 2-4km घंटी (Dispatch)</button>
-    <button onclick="SelfCore.openModal('modStoreApp')" style="background:#2563eb;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">📲 1-क्लिक वेबसाइट (/shop)</button>
-    <button onclick="SelfCore.openModal('modChatComm')" style="background:#059669;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">💬 चैट व पैकिंग वीडियो</button>
-    <button onclick="SelfCore.openModal('modPrivacyVault')" style="background:#991b1b;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🛡️ DPDP सुरक्षा वॉल्ट</button>
+    <button type="button" onclick="SelfCore.openModal('modRapidoRing')" style="background:#d97706;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🔔 2-4km घंटी (Dispatch)</button>
+    <button type="button" onclick="SelfCore.openModal('modStoreApp')" style="background:#2563eb;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">📲 1-क्लिक वेबसाइट (/shop)</button>
+    <button type="button" onclick="SelfCore.openModal('modChatComm')" style="background:#059669;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">💬 चैट व पैकिंग वीडियो</button>
+    <button type="button" onclick="SelfCore.openModal('modPrivacyVault')" style="background:#991b1b;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🛡️ DPDP सुरक्षा वॉल्ट</button>
+    <button type="button" onclick="alert('🙏 पण्डित जी व वैदिक सेवा डैशबोर्ड:\nपूजा-पाठ व हवन किट बुकिंग के लिए नज़दीकी वैदिक पण्डितों को कॉल घंटी भेजी गई है!')" style="background:#ea580c;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🙏 पण्डित जी व पूजा-पाठ (कॉल घंटी)</button>
   </div>
 </div>
 
-<script>
-  function smShowUserDashboard(roleName) {
-    const panel = document.getElementById('smUserDashboardPanel');
-    const badge = document.getElementById('smDashRoleBadge');
-    if (badge && roleName) badge.textContent = roleName;
-    if (panel) panel.style.display = 'block';
-  }
-  function smLogoutDashboard() {
-    localStorage.removeItem('self_logged_in');
-    const panel = document.getElementById('smUserDashboardPanel');
-    if (panel) panel.style.display = 'none';
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    // लॉगिन बटन पर क्लिक होते ही पहले लॉगिन/रोल-चुनाव पॉप-अप खोलें
-    document.querySelectorAll('button, a').forEach(el => {
-      const t = (el.textContent || '').trim();
-      if (/^(लॉगिन|Login|Sign In|लॉग इन)$/i.test(t) && !el.closest('#modAuthRole')) {
-        el.addEventListener('click', (e) => {
-          e.preventDefault();
-          SelfCore.openModal('modAuthRole');
-        });
-      }
-    });
-
-    // यदि यूज़र पहले से लॉगिन है, तो उसका डैशबोर्ड दिखाएं
-    if (localStorage.getItem('self_logged_in') === '1') {
-      smShowUserDashboard(localStorage.getItem('self_active_role') || 'ग्राहक');
-    }
-  });
-</script>
-<style id="smCustomCardStyles">
-  .goog-te-banner-frame, .skiptranslate, #goog-gt-tt, .goog-te-balloon-frame, .goog-logo-link, .goog-te-gadget img {
-    display: none !important;
-    visibility: hidden !important;
-  }
-  body { top: 0px !important; position: static !important; }
-  font { background: transparent !important; box-shadow: none !important; }
-
-  .sm-red-buy-icon {
-    background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
-    border: none !important;
-    border-radius: 10px !important;
-    padding: 5px 12px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 5px !important;
-    cursor: pointer !important;
-    box-shadow: 0 3px 8px rgba(220, 38, 38, 0.28) !important;
-    transition: transform 0.15s ease !important;
-  }
-  .sm-red-buy-icon:hover { transform: scale(1.06); }
-</style>
-
-<!-- Flipkart-Style Cart Drawer -->
-<div id="smCartDrawer" class="notranslate" translate="no" style="display:none;position:fixed;inset:0;background:rgba(6,95,70,0.32);backdrop-filter:blur(4px);z-index:10000;justify-content:flex-end;">
-  <div style="background:#fff;width:100%;max-width:410px;height:100%;display:flex;flex-direction:column;box-shadow:-8px 0 25px rgba(0,0,0,0.15);">
-    <div style="display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#065f46,#059669);color:#fff;padding:14px 16px;">
-      <h3 style="margin:0;font-size:1.05rem;color:#fff;">🛒 आपका कार्ट (<span id="smDrawerCount">0</span>)</h3>
-      <button onclick="closeSmCart()" style="border:none;background:rgba(255,255,255,0.22);color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;">✕</button>
-    </div>
-    <div id="smCartItemsList" style="flex:1;overflow-y:auto;padding:12px;background:#f8fafc;"></div>
-    <div style="padding:14px;border-top:1px solid #e2e8f0;background:#fff;">
-      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1rem;margin-bottom:10px;color:#0f172a;">
-        <span>कुल राशि (Total):</span>
-        <span id="smCartTotalAmt">0</span>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button onclick="closeSmCart()" style="flex:1;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;">← Continue Shopping</button>
-        <button onclick="checkoutSmCart()" style="flex:1;background:#dc2626;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:800;cursor:pointer;">⚡ ऑर्डर पूरा करें</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script src="/modules/admin-studio/visual-customizer.js"></script>
-<script>
-  window.SM_CART = JSON.parse(localStorage.getItem('sm_cart_items') || '[]');
-
-  function syncSmCartUi() {
-    localStorage.setItem('sm_cart_items', JSON.stringify(window.SM_CART));
-    const totalQty = window.SM_CART.reduce((sum, item) => sum + item.qty, 0);
-    const totalPrice = window.SM_CART.reduce((sum, item) => sum + (item.price * item.qty), 0);
-
-    const drawerCount = document.getElementById('smDrawerCount');
-    if (drawerCount) drawerCount.textContent = totalQty;
-    const totalEl = document.getElementById('smCartTotalAmt');
-    if (totalEl) totalEl.textContent = '' + totalPrice.toLocaleString('en-IN');
-
-    document.querySelectorAll('header button, header a, nav button, nav a').forEach(el => {
-      if (el.dataset.cartFixed === '1') {
-        el.innerHTML = '🛒 <span style="font-weight:800;">' + totalQty + '</span>';
-      }
-    });
-
-    const list = document.getElementById('smCartItemsList');
-    if (!list) return;
-    if (window.SM_CART.length === 0) {
-      list.innerHTML = '<div style="text-align:center;padding:40px 16px;color:#64748b;font-weight:600;">आपका कार्ट अभी खाली है।<br><small>किसी भी प्रोडक्ट के लाल Buy बटन पर क्लिक करें।</small></div>';
-      return;
-    }
-    list.innerHTML = window.SM_CART.map((item, idx) => `
-      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div style="flex:1;">
-          <div style="font-weight:700;font-size:0.88rem;color:#0f172a;">${item.name}</div>
-          <div style="color:#059669;font-weight:800;font-size:0.85rem;margin-top:2px;">${(item.price * item.qty).toLocaleString('en-IN')}</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:5px;">
-          <button onclick="updateSmQty(${idx}, -1)" style="width:24px;height:24px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px;font-weight:800;cursor:pointer;">-</button>
-          <span style="font-weight:800;min-width:18px;text-align:center;font-size:0.85rem;">${item.qty}</span>
-          <button onclick="updateSmQty(${idx}, 1)" style="width:24px;height:24px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px;font-weight:800;cursor:pointer;">+</button>
-          <button onclick="removeSmItem(${idx})" title="Remove" style="margin-left:4px;background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 7px;font-size:0.75rem;font-weight:700;cursor:pointer;">🗑️</button>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function openSmCart() {
-    syncSmCartUi();
-    const d = document.getElementById('smCartDrawer');
-    if (d) d.style.display = 'flex';
-  }
-  function closeSmCart() {
-    const d = document.getElementById('smCartDrawer');
-    if (d) d.style.display = 'none';
-  }
-  function addToSmCart(name, price) {
-    const existing = window.SM_CART.find(i => i.name === name);
-    if (existing) existing.qty += 1;
-    else window.SM_CART.push({ name, price: price || 499, qty: 1 });
-    openSmCart();
-  }
-  function updateSmQty(idx, delta) {
-    if (!window.SM_CART[idx]) return;
-    window.SM_CART[idx].qty += delta;
-    if (window.SM_CART[idx].qty <= 0) window.SM_CART.splice(idx, 1);
-    syncSmCartUi();
-  }
-  function removeSmItem(idx) {
-    window.SM_CART.splice(idx, 1);
-    syncSmCartUi();
-  }
-  function checkoutSmCart() {
-    if (window.SM_CART.length === 0) return;
-    alert('✅ आपका ऑर्डर सफलतापूर्वक दर्ज हो गया है! विक्रेता से सुरक्षित इन-ऐप चैट व पैकिंग वीडियो अपडेट मिलेगा।');
-    window.SM_CART = [];
-    syncSmCartUi();
-    closeSmCart();
-  }
-
-  function applyCleanRedBuyAndRemoveStrips() {
-    // 1. बीच वाली काली पट्टी ('Mobiles & Tech', 'Fashion & Rental', 'Services & Kirana', 'All (11)') हटाएं
-    document.querySelectorAll('div, section, header, p, span, h2, h3, h4, button').forEach(el => {
-      const t = (el.textContent || '').trim();
-      if (/^(Mobiles\s*&\s*Tech|Fashion\s*&\s*Rental|Services\s*&\s*Kirana|All\s*\(\d+\)\s*→?|All\s*\d+)$/i.test(t) && el.children.length <= 2) {
-        const bar = el.parentElement && el.parentElement.offsetHeight < 48 && el.parentElement.children.length <= 2 ? el.parentElement : el;
-        bar.style.display = 'none';
-      }
-    });
-
-    // 2. Top-right Cart counter को क्लिक करने पर सीधा Cart Drawer खोलें
-    document.querySelectorAll('header button, header a, nav button, nav a').forEach(el => {
-      const txt = (el.textContent || '').trim();
-      if ((/^\d+$/.test(txt) || txt.includes('🛒')) && !el.dataset.cartFixed && el.offsetWidth > 20 && el.offsetWidth < 80) {
-        el.dataset.cartFixed = '1';
-        const totalQty = window.SM_CART.reduce((s, i) => s + i.qty, 0);
-        el.innerHTML = '🛒 <span style="font-weight:800;">' + totalQty + '</span>';
-        el.onclick = (e) => { e.preventDefault(); openSmCart(); };
-      }
-    });
-
-    // 3. थैली (Cart button) हटाएं और Buy को बिना सिल्वर सर्कल वाले Red Icon (या एडमिन अपलोड PNG) में बदलें
-    document.querySelectorAll('button').forEach(btn => {
-      const txt = (btn.textContent || '').trim();
-      const title = (btn.title || '').trim();
-
-      if (/^\+?\s*Cart$/i.test(txt) || title === 'Add to Cart' || btn.classList.contains('sm-mini-cart-btn')) {
-        btn.style.display = 'none';
-        return;
-      }
-
-      if (/^(Buy|खरीदना)$/i.test(txt) || title === 'Buy Now' || btn.classList.contains('sm-glossy-buy-btn') || btn.dataset.redBuyDone) {
-        if (btn.dataset.redBuyDone === '1') return;
-        btn.dataset.redBuyDone = '1';
-        btn.className = 'sm-red-buy-icon notranslate';
-        btn.setAttribute('translate', 'no');
-        btn.title = 'Buy & Add to Cart';
-        btn.style.cssText = '';
-
-        const customPng = window.SM_LIVE_CFG && window.SM_LIVE_CFG.buyIconDataUrl;
-        if (customPng) {
-          btn.style.background = 'transparent';
-          btn.style.boxShadow = 'none';
-          btn.innerHTML = `<img src="${customPng}" style="height:30px;width:auto;object-fit:contain;">`;
-        } else {
-          btn.innerHTML = `
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-            </svg>
-            <span style="color:#ffffff;font-weight:800;font-size:0.78rem;letter-spacing:0.2px;">Buy</span>`;
-        }
-
-        btn.onclick = function(e) {
-          e.stopPropagation();
-          const card = btn.closest('div[class*="card"], div[style*="border"]') || btn.parentElement.parentElement;
-          const rawLines = card ? card.innerText.split('\n').map(s => s.trim()).filter(Boolean) : [];
-          const cleanName = rawLines.find(l => !l.startsWith('') && !l.startsWith('-') && !/^\d{2}:/.test(l) && l !== 'Buy') || 'चयनित उत्पाद';
-          const priceLine = rawLines.find(l => l.includes('')) || '499';
-          const numPrice = parseInt(priceLine.replace(/[^\d]/g, ''), 10) || 499;
-          addToSmCart(cleanName, numPrice);
-        };
-      }
-    });
-
-    // 4. होमपेज से पंडित जी / पूजा किट सेवा कार्ड छिपाएं
-    document.querySelectorAll('div').forEach(card => {
-      if (card.children.length > 0 && card.children.length < 10 && /(पूजा-पाठ पंडित|पंडित जी व पूजा किट)/.test(card.textContent) && card.offsetWidth < 320) {
-        card.style.display = 'none';
-      }
-    });
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    syncSmCartUi();
-    applyCleanRedBuyAndRemoveStrips();
-    const obs = new MutationObserver(() => applyCleanRedBuyAndRemoveStrips());
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
-</script>
-<style id="smFullGridFillFix">
-  /* कार्ड रखने वाले किसी भी कंटेनर को पूरी 100% चौड़ाई में बराबर भरें */
-  .sm-full-row-grid {
+<style id="smCleanGridOverride">
+  /* सभी प्रोडक्ट पंक्तियों को बिना दाईं खाली जगह के पूरी स्क्रीन चौड़ाई में बराबर ग्रिड दें */
+  .sm-even-grid {
     display: grid !important;
     grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)) !important;
     gap: 8px !important;
     width: 100% !important;
     max-width: 100% !important;
-    box-sizing: border-box !important;
     overflow: visible !important;
+    box-sizing: border-box !important;
   }
-  .sm-full-row-grid > div {
+  .sm-even-grid > div {
     width: 100% !important;
-    max-width: 100% !important;
     min-width: 0 !important;
+    max-width: 100% !important;
     flex: none !important;
   }
 </style>
+
 <script>
-  function enforceFullWidthProductGrid() {
-    const parents = new Set();
-    document.querySelectorAll('.sm-red-buy-icon').forEach(btn => {
-      const card = btn.closest('div[class*="card"], div[style*="border"]') || btn.parentElement.parentElement;
-      if (card && card.parentElement) parents.add(card.parentElement);
+  // 1. पहली बार लोड होने पर किसी भी पुराने डमी "राजेश" अकाउंट को साफ़ करें
+  (function purgeLegacyDummyAccounts() {
+    const savedName = localStorage.getItem('self_user_name') || '';
+    if (savedName.includes('राजेश') || localStorage.getItem('userName')?.includes('राजेश')) {
+      localStorage.removeItem('self_logged_in');
+      localStorage.removeItem('self_user_name');
+      localStorage.removeItem('self_user_phone');
+      localStorage.removeItem('self_active_role');
+      localStorage.removeItem('userName');
+      localStorage.removeItem('userRole');
+    }
+  })();
+
+  function smApplyLoggedInHeaderAndDashboard(userName, roleName) {
+    const panel = document.getElementById('smUserDashboardPanel');
+    const nameEl = document.getElementById('smDashUserName');
+    const badgeEl = document.getElementById('smDashRoleBadge');
+    if (nameEl) nameEl.textContent = userName;
+    if (badgeEl) badgeEl.textContent = roleName;
+    if (panel) panel.style.display = 'block';
+
+    // हेडर के Login बटन पर यूज़र का अपना नाम + Logout विकल्प दिखाएं
+    document.querySelectorAll('header button, header a, nav button, nav a').forEach(btn => {
+      const t = (btn.textContent || '').trim();
+      if (/^(Login|लॉगिन|Sign In)$/i.test(t) || btn.dataset.isHeaderLogin === '1') {
+        btn.dataset.isHeaderLogin = '1';
+        btn.innerHTML = '👤 ' + userName + ' (' + roleName + ')';
+        btn.style.background = '#059669';
+        btn.style.color = '#ffffff';
+        btn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          panel.scrollIntoView({ behavior: 'smooth' });
+        };
+      }
+    });
+  }
+
+  function openFreshLoginModal() {
+    const step1 = document.getElementById('authStep1Box');
+    const step2 = document.getElementById('authStep2Box');
+    const heading = document.getElementById('authModalHeading');
+    if (step1) step1.style.display = 'block';
+    if (step2) step2.style.display = 'none';
+    if (heading) heading.textContent = '🔐 चरण 1: फ्रेश अकाउंट लॉगिन';
+    SelfCore.openModal('modAuthRole');
+  }
+
+  function openRoleSwitchOnly() {
+    const userName = localStorage.getItem('self_user_name') || 'यूज़र';
+    const step1 = document.getElementById('authStep1Box');
+    const step2 = document.getElementById('authStep2Box');
+    const heading = document.getElementById('authModalHeading');
+    const greet = document.getElementById('verifiedUserGreeting');
+    if (step1) step1.style.display = 'none';
+    if (step2) step2.style.display = 'block';
+    if (heading) heading.textContent = '🎯 नया रोल चुनें या बदलें';
+    if (greet) greet.textContent = userName;
+    SelfCore.openModal('modAuthRole');
+  }
+
+  function smFullLogoutAll() {
+    // पूरा लॉगिन सेशन और सभी डमी/सक्रिय अकाउंट कुंजियाँ साफ़ करें
+    ['self_logged_in', 'self_user_name', 'self_user_phone', 'self_active_role', 'userName', 'userRole', 'activeRole', 'currentUser'].forEach(k => localStorage.removeItem(k));
+    sessionStorage.clear();
+    const panel = document.getElementById('smUserDashboardPanel');
+    if (panel) panel.style.display = 'none';
+    location.reload();
+  }
+
+  function fixEmptyFourGridSlots() {
+    // हर प्रोडक्ट पंक्ति के असली पैरेंट कंटेनर को पकड़ें और दाईं खाली जगह को बराबर कॉलम से भरें
+    const rowSet = new Set();
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.classList.contains('sm-red-buy-icon') || /^(Buy|खरीदना)$/i.test((btn.textContent || '').trim())) {
+        let card = btn.parentElement;
+        while (card && card.parentElement && card.offsetWidth < 340) {
+          if (card.parentElement.children.length >= 2 && card.parentElement.offsetWidth > 500) {
+            rowSet.add(card.parentElement);
+            break;
+          }
+          card = card.parentElement;
+        }
+      }
     });
 
-    parents.forEach(container => {
-      container.classList.add('sm-full-row-grid');
-      const visible = Array.from(container.children).filter(el => el.style.display !== 'none' && el.offsetHeight > 40);
-      // स्क्रीन की चौड़ाई के हिसाब से कॉलम गिनें ताकि आखिरी लाइन में दाईं तरफ खाली स्लॉट न बचे
-      const cols = Math.max(2, Math.floor(container.clientWidth / 183));
-      const remainder = visible.length % cols;
-      if (remainder !== 0 && visible.length > 0 && !container.dataset.paddedCols) {
-        container.dataset.paddedCols = '1';
-        const need = cols - remainder;
+    rowSet.forEach(container => {
+      container.classList.add('sm-even-grid');
+      const visibleCards = Array.from(container.children).filter(el => el.style.display !== 'none' && el.offsetHeight > 50);
+      const cols = Math.max(2, Math.floor((container.clientWidth || window.innerWidth) / 183));
+      const rem = visibleCards.length % cols;
+      if (rem !== 0 && visibleCards.length > 0 && !container.dataset.gridCompleted) {
+        container.dataset.gridCompleted = '1';
+        const need = cols - rem;
         for (let i = 0; i < need; i++) {
-          const clone = visible[i % visible.length].cloneNode(true);
+          const clone = visibleCards[i % visibleCards.length].cloneNode(true);
           clone.querySelectorAll('[data-red-buy-done]').forEach(b => delete b.dataset.redBuyDone);
           container.appendChild(clone);
         }
@@ -1196,37 +1037,31 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(enforceFullWidthProductGrid, 300);
-    setTimeout(enforceFullWidthProductGrid, 1000);
-    window.addEventListener('resize', enforceFullWidthProductGrid);
-  });
-</script>
-<script id="smTopSliderFillFix">
-  function fillTopSliderEmptySpace() {
-    const buyBtns = Array.from(document.querySelectorAll('.sm-red-buy-icon'));
-    if (buyBtns.length === 0) return;
-
-    // सबसे ऊपर वाली पहली पंक्ति के कंटेनर की पहचान करें
-    const firstCard = buyBtns[0].closest('div[class*="card"], div[style*="border"]') || buyBtns[0].parentElement.parentElement;
-    const topRow = firstCard ? firstCard.parentElement : null;
-    if (!topRow || topRow.dataset.topPadded === '1') return;
-    topRow.dataset.topPadded = '1';
-
-    // पहली पंक्ति में कम से कम 12 कार्ड पूरे करें ताकि बड़ी स्क्रीन पर भी दाईं तरफ़ खाली स्लॉट न बचे
-    const cards = Array.from(topRow.children).filter(el => el.style.display !== 'none' && el.offsetHeight > 40);
-    if (cards.length > 0 && cards.length < 12) {
-      const need = 12 - cards.length;
-      for (let i = 0; i < need; i++) {
-        const clone = cards[i % cards.length].cloneNode(true);
-        clone.querySelectorAll('[data-red-buy-done]').forEach(b => delete b.dataset.redBuyDone);
-        topRow.appendChild(clone);
+    // किसी भी पुराने डमी लॉगिन पॉप-अप को रोककर हमारा फ्रेश 2-स्टेप लॉगिन जोड़ें
+    document.querySelectorAll('header button, header a, nav button, nav a').forEach(el => {
+      const t = (el.textContent || '').trim();
+      if (/^(Login|लॉगिन|Sign In)$/i.test(t) || t.includes('राजेश')) {
+        el.dataset.isHeaderLogin = '1';
+        el.textContent = 'Login';
+        el.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openFreshLoginModal();
+        };
       }
-    }
-  }
+    });
 
-  window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(fillTopSliderEmptySpace, 450);
-    setTimeout(fillTopSliderEmptySpace, 1300);
+    // यदि फ्रेश यूज़र लॉगिन है तो उसका नाम और डैशबोर्ड दिखाएं
+    if (localStorage.getItem('self_logged_in') === '1' && localStorage.getItem('self_user_name')) {
+      smApplyLoggedInHeaderAndDashboard(
+        localStorage.getItem('self_user_name'),
+        localStorage.getItem('self_active_role') || 'ग्राहक'
+      );
+    }
+
+    setTimeout(fixEmptyFourGridSlots, 350);
+    setTimeout(fixEmptyFourGridSlots, 1100);
+    window.addEventListener('resize', fixEmptyFourGridSlots);
   });
 </script>
 </body>
