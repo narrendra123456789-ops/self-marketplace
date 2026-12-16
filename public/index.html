@@ -170,6 +170,7 @@
 <link rel="manifest" href="/manifest.json">
 </head>
 <body>
+<div id="selfMasterBar" style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;justify-content:center;"><button onclick="SelfCore.openModal('modLangVoice')" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">🌐 <span id="hdrLangText">हिंदी</span></button><button onclick="SelfCore.openModal('modAuthRole')" style="background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">🔐 रोल/Passkey</button><button onclick="SelfCore.openModal('modRapidoRing')" style="background:#d97706;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">🔔 2-4km घंटी</button><button onclick="SelfCore.openModal('modStoreApp')" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">📲 1-क्लिक वेबसाइट</button><button onclick="SelfCore.openModal('modChatComm')" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">💬 चैट/वीडियो</button><button onclick="SelfCore.openModal('modPrivacyVault')" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">🛡️ DPDP सुरक्षा</button></div>
   <!-- 1. Top Free Seller Offer Marquee Strip -->
   <div class="top-offer-strip">
     <div class="marquee-run" id="freeOfferMarquee">
@@ -857,7 +858,6 @@
     document.body.appendChild(wrap);
     const saved = localStorage.getItem('self_lang_name');
     if (saved && document.getElementById('hdrLangText')) document.getElementById('hdrLangText').textContent = saved;
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
   });
 </script>
 </body>
