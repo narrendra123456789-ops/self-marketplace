@@ -1201,5 +1201,33 @@
     window.addEventListener('resize', enforceFullWidthProductGrid);
   });
 </script>
+<script id="smTopSliderFillFix">
+  function fillTopSliderEmptySpace() {
+    const buyBtns = Array.from(document.querySelectorAll('.sm-red-buy-icon'));
+    if (buyBtns.length === 0) return;
+
+    // सबसे ऊपर वाली पहली पंक्ति के कंटेनर की पहचान करें
+    const firstCard = buyBtns[0].closest('div[class*="card"], div[style*="border"]') || buyBtns[0].parentElement.parentElement;
+    const topRow = firstCard ? firstCard.parentElement : null;
+    if (!topRow || topRow.dataset.topPadded === '1') return;
+    topRow.dataset.topPadded = '1';
+
+    // पहली पंक्ति में कम से कम 12 कार्ड पूरे करें ताकि बड़ी स्क्रीन पर भी दाईं तरफ़ खाली स्लॉट न बचे
+    const cards = Array.from(topRow.children).filter(el => el.style.display !== 'none' && el.offsetHeight > 40);
+    if (cards.length > 0 && cards.length < 12) {
+      const need = 12 - cards.length;
+      for (let i = 0; i < need; i++) {
+        const clone = cards[i % cards.length].cloneNode(true);
+        clone.querySelectorAll('[data-red-buy-done]').forEach(b => delete b.dataset.redBuyDone);
+        topRow.appendChild(clone);
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(fillTopSliderEmptySpace, 450);
+    setTimeout(fillTopSliderEmptySpace, 1300);
+  });
+</script>
 </body>
 </html>
