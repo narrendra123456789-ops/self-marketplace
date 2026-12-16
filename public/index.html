@@ -234,7 +234,7 @@
           <input type="text" id="searchInp" placeholder="खोजें या बोलें..." />
           <button class="voice-btn" onclick="startVoiceSearch()">🎙️ बोलें</button>
         </div>
-        <button class="cat-drop-btn" onclick="toggleCatDrawer()">📂 कैटेगरी ▾</button> <button type="button" id="smOwnLangBtn" onclick="SelfCore.openModal('modLangVoice')" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;">🌐 <span id="hdrLangText">हिंदी</span></button>
+        <button class="cat-drop-btn" onclick="toggleCatDrawer()">📂 कैटेगरी ▾</button> <button type="button" id="smOwnLangBtn" class="notranslate" translate="no" onclick="SelfCore.openModal('modLangVoice')" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;">🌐 <span id="hdrLangText" class="notranslate" translate="no">हिंदी</span></button>
 <div id="google_translate_element" style="position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;"></div>
 <script>
   function googleTranslateElementInit() {
