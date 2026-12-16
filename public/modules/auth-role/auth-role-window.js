@@ -1,12 +1,9 @@
-﻿function renderAuthRoleModule() {
+function renderAuthRoleModule() {
   return `
-  <div id="modAuthRole" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.78);z-index:9999;align-items:center;justify-content:center;padding:12px;">
+  <div id="modAuthRole" style="display:none;position:fixed;inset:0;background:rgba(6,95,70,0.32);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;padding:12px;">
     <div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:16px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;color:#1e1b4b;">🔐 Passkey लॉगिन व कस्टम रोल</h3>
-        <button onclick="SelfCore.closeModal('modAuthRole')" style="border:none;background:#f1f5f9;border-radius:8px;padding:4px 10px;font-weight:700;">✕</button>
-      </div>
-      <button onclick="alert('✅ Face ID / फिंगरप्रिंट Passkey सत्यापित!')" style="width:100%;background:#1e1b4b;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;margin-bottom:8px;cursor:pointer;">👆 Face ID / फिंगरप्रिंट Passkey से लॉगिन</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#065f46,#059669);color:#fff;padding:10px 14px;border-radius:12px;margin:-4px -4px 12px -4px;"><h3 style="margin:0;font-size:1rem;color:#fff;">🔐 Passkey लॉगिन व कस्टम रोल</h3><button onclick="SelfCore.closeModal('modAuthRole')"  style="border:none;background:rgba(255,255,255,0.22);color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;">✕</button></div>
+      <button onclick="alert('✅ Face ID / फिंगरप्रिंट Passkey सत्यापित!')" style="width:100%;background:#047857;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;margin-bottom:8px;cursor:pointer;">👆 Face ID / फिंगरप्रिंट Passkey से लॉगिन</button>
       <div style="display:flex;gap:6px;margin-bottom:10px;">
         <input id="demoPhoneInp" placeholder="मोबाइल नंबर (डेमो OTP: 1234)" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
         <button onclick="alert('✅ डेमो OTP 1234 से लॉगिन सफल!')" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:0 12px;font-weight:700;">OTP</button>

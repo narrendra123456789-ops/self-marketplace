@@ -1,4 +1,4 @@
-﻿window.TOUCH_VOICE_ENABLED = localStorage.getItem('self_touch_voice') === '1';
+window.TOUCH_VOICE_ENABLED = localStorage.getItem('self_touch_voice') === '1';
 function toggleTouchVoiceGuide() {
   window.TOUCH_VOICE_ENABLED = !window.TOUCH_VOICE_ENABLED;
   localStorage.setItem('self_touch_voice', window.TOUCH_VOICE_ENABLED ? '1' : '0');
