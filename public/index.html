@@ -1120,24 +1120,29 @@
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
 
+
 <script id="sm-auto-trans">
   setInterval(function() {
     document.body.style.top = "0px";
     const f = document.querySelector("iframe.skiptranslate");
     if (f) f.style.display = "none";
 
-    // Login बटन के बगल वाले खाली काले बॉक्स में पीला ठेला कार्ट और लाल 0 बैज दिखाएं
-    document.querySelectorAll(".right-cluster button, .right-cluster div, header button").forEach(function(el) {
-      if (el.closest(".right-cluster") && (el.textContent || "").trim() === "" && el.offsetWidth >= 28 && !el.querySelector("svg, img, span")) {
-        el.innerHTML = '<span style="font-size:16px;filter:sepia(1) saturate(5) hue-rotate(5deg);">🛒</span><span id="smCartCount" style="background:#ef4444;color:#fff;font-size:11px;font-weight:800;padding:1px 5px;border-radius:999px;margin-left:3px;">0</span>';
-        el.style.display = "inline-flex";
-        el.style.alignItems = "center";
-        el.style.justifyContent = "center";
-        el.style.cursor = "pointer";
+    // Login के बगल वाले काले कार्ट बटन/बॉक्स को सीधे भरें (चाहे अंदर खाली span हो या न हो)
+    const loginEl = Array.from(document.querySelectorAll("header button, header a, nav button, nav a")).find(el => (el.textContent || "").includes("Login"));
+    if (loginEl && loginEl.nextElementSibling) {
+      const cartBox = loginEl.nextElementSibling;
+      if (!cartBox.dataset.cartFixed) {
+        cartBox.dataset.cartFixed = "1";
+        cartBox.innerHTML = '<span style="font-size:16px;">🛒</span><span id="smCartCount" style="background:#ef4444;color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:4px;">0</span>';
+        cartBox.style.display = "inline-flex";
+        cartBox.style.alignItems = "center";
+        cartBox.style.justifyContent = "center";
+        cartBox.style.color = "#facc15";
+        cartBox.style.cursor = "pointer";
       }
-    });
+    }
 
-    // भाषा बटन क्लिक पर Google Translate कुकी सेट करके रीलोड करें ताकि नीला बैनर भी अनुवादित हो
+    // भाषा पॉपअप के हर बटन को सीधे Google Translate कुकी व रीलोड से जोड़ें
     document.querySelectorAll("#sm-lang-picker button, #modLangVoice button").forEach(function(btn) {
       if (btn.dataset.gtReload) return;
       const t = btn.textContent || "";
@@ -1148,14 +1153,19 @@
           btn.onclick = function(e) {
             e.preventDefault(); e.stopPropagation();
             localStorage.setItem("self_lang", code);
-            document.cookie = "googtrans=/hi/" + code + "; path=/";
-            document.cookie = "googtrans=/hi/" + code + "; domain=" + location.hostname + "; path=/";
+            if (code === "hi") {
+              document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+              document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=" + location.hostname + "; path=/;";
+            } else {
+              document.cookie = "googtrans=/hi/" + code + "; path=/";
+              document.cookie = "googtrans=/hi/" + code + "; domain=" + location.hostname + "; path=/";
+            }
             location.reload();
           };
         }
       }
     });
-  }, 500);
+  }, 400);
 </script>
 </body>
 </html>
