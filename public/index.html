@@ -234,32 +234,18 @@
           <input type="text" id="searchInp" placeholder="खोजें या बोलें..." />
           <button class="voice-btn" onclick="startVoiceSearch()">🎙️ बोलें</button>
         </div>
-        <button class="cat-drop-btn" onclick="toggleCatDrawer()">📂 कैटेगरी ▾</button> <div id="google_translate_element" style="display:inline-block;vertical-align:middle;"></div>
+        <button class="cat-drop-btn" onclick="toggleCatDrawer()">📂 कैटेगरी ▾</button> <button type="button" id="smOwnLangBtn" onclick="SelfCore.openModal('modLangVoice')" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;">🌐 <span id="hdrLangText">हिंदी</span></button>
+<div id="google_translate_element" style="position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;"></div>
 <script>
   function googleTranslateElementInit() {
     new google.translate.TranslateElement({
       pageLanguage: 'hi',
       includedLanguages: 'hi,en,pa,bn,mr,gu,ta,te,kn,ml,ur,ar,fr,es,de,ja,ko,zh-CN,ru',
-      layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
       autoDisplay: false
     }, 'google_translate_element');
   }
 </script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-<style>
-  .goog-te-banner-frame.skiptranslate { display: none !important; }
-  body { top: 0px !important; }
-  .goog-te-gadget-simple {
-    background-color: #0f766e !important;
-    border: none !important;
-    border-radius: 8px !important;
-    padding: 5px 8px !important;
-    color: #fff !important;
-    font-weight: 700 !important;
-  }
-  .goog-te-gadget-simple span { color: #fff !important; border: none !important; }
-</style> 
-      </div>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script> </div>
 
       <div class="right-cluster">
         <button class="btn-tts" onclick="speakOffers()">🔊 सुनें</button>
@@ -966,82 +952,80 @@
   });
 </script>
 <style id="smCustomCardStyles">
-  /* Buy बटन हरा और सफेद अक्षर */
-  .btn-buy, button[class*="buy"], .card-actions button:last-child {
-    background: #059669 !important;
-    color: #ffffff !important;
-    font-weight: 800 !important;
-    border: none !important;
+  /* Google ke kisi bhi logo, banner ya tooltip ko 100% chhipayein */
+  .goog-te-banner-frame, .skiptranslate, #goog-gt-tt, .goog-te-balloon-frame, .goog-logo-link, .goog-te-gadget img {
+    display: none !important;
+    visibility: hidden !important;
   }
-  /* Cart बटन पीले रंग का भरा हुआ थैला */
-  .btn-cart, button[class*="cart"], .card-actions button:first-child {
-    background: #facc15 !important;
-    color: #1e293b !important;
-    font-weight: 800 !important;
-    border: 1px solid #eab308 !important;
+  body { top: 0px !important; position: static !important; }
+  font { background: transparent !important; box-shadow: none !important; }
+
+  /* Card ke buttons ko chhota aur icon-based banayein */
+  .card-actions {
+    display: flex !important;
+    gap: 6px !important;
+    justify-content: space-between !important;
+    align-items: center !important;
   }
 </style>
 
 <script>
-  function applyMarketplaceUiRules() {
-    // 1. प्रोडक्ट लाइन के ऊपर वाली 'All 11' या स्लाइडर शीर्षक पट्टी हटाएं
-    document.querySelectorAll('div, p, span, h3, h4').forEach(el => {
+  function fixAllFiveItems() {
+    // 1. Right side mein 'All (11) ->' aur 'All (9) ->' wali patti hatayein
+    document.querySelectorAll('button, a, div, span').forEach(el => {
       const t = (el.textContent || '').trim();
-      if (/^(All\s*\d+|सटे हुए उत्पाद|Zero-Gap Products)/i.test(t) && el.children.length <= 2 && el.offsetHeight < 55) {
+      if (/^All\s*\(\d+\)\s*→?$/i.test(t) || /^All\s*\d+$/i.test(t)) {
         el.style.display = 'none';
       }
     });
 
-    // 2. हर कार्ड के बटन अपडेट करें: Cart -> पीला भरा थैला (🛍️), Buy -> हरा बटन + सीधी खरीद (न कि कॉल घंटी)
+    // 2. Top-right mein Login ke bagal wale Cart icon ko wapas saaf dikhayein
+    document.querySelectorAll('header button, header a, nav button, nav a').forEach(el => {
+      const txt = (el.textContent || '').trim();
+      if ((txt === '0' || /^\d+$/.test(txt)) && !el.querySelector('svg, img') && el.offsetWidth > 25 && el.offsetWidth < 70) {
+        if (!el.dataset.cartFixed) {
+          el.dataset.cartFixed = '1';
+          el.innerHTML = '🛒 <span style="font-weight:800;">' + txt + '</span>';
+          el.style.color = '#1e293b';
+          el.style.fontSize = '0.9rem';
+        }
+      }
+    });
+
+    // 3. Har card mein: Cart -> Sirf Peele rang ka bhara thaila (🛍️) | Buy -> Chhota Green icon
     document.querySelectorAll('button').forEach(btn => {
       const txt = (btn.textContent || '').trim();
-      if (/^\+?\s*Cart$/i.test(txt)) {
-        btn.innerHTML = '🛍️';
-        btn.title = 'थैले (Cart) में डालें';
-        btn.style.background = '#facc15';
-        btn.style.color = '#713f12';
+      if (/^\+?\s*Cart$/i.test(txt) || txt === '🛍️') {
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#78350f" xmlns="http://www.w3.org/2000/svg"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2z"/></svg>';
+        btn.title = 'थैले में डालें';
+        btn.style.cssText = 'background:#facc15 !important;border:1px solid #eab308 !important;border-radius:7px !important;padding:4px 8px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;cursor:pointer !important;min-width:34px !important;height:28px !important;';
       }
-      if (/^Buy$/i.test(txt)) {
-        btn.textContent = 'Buy';
-        btn.style.background = '#059669';
-        btn.style.color = '#ffffff';
-        // पुराना "कॉल घंटी भेज दी गई" वाला onclick हटाकर सीधी खरीद (Direct Buy) लगाएं
+      if (/^Buy$/i.test(txt) || btn.dataset.isBuyBtn === '1') {
+        btn.dataset.isBuyBtn = '1';
+        btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="margin-right:3px;"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="color:#fff;font-size:0.74rem;font-weight:800;">Buy</span>';
+        btn.style.cssText = 'background:#059669 !important;color:#ffffff !important;border:none !important;border-radius:7px !important;padding:4px 9px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;cursor:pointer !important;height:28px !important;';
         btn.onclick = function(e) {
           e.stopPropagation();
           const card = btn.closest('div[class*="card"], div[style*="border"]') || btn.parentElement.parentElement;
           const titleEl = card ? card.querySelector('h4, h3, b, strong, div') : null;
-          const itemName = titleEl ? titleEl.textContent.trim().split('\n')[0] : 'चयनित उत्पाद';
-          alert('🛒 सीधा ऑर्डर (Direct Buy):\n"' + itemName + '" आपकी खरीद सूची में जुड़ गया है! पेमेंट व डिलीवरी के लिए आगे बढ़ें।');
+          const itemName = titleEl ? titleEl.textContent.trim().split('\n')[0] : 'उत्पाद';
+          alert('🛒 सीधा ऑर्डर:\n"' + itemName + '" आपकी खरीद सूची में जुड़ गया है!');
         };
       }
     });
 
-    // 3. होमपेज से "पूजा-पाठ पंडित व किट" कार्ड हटाएं (क्योंकि यह पण्डित जी व यूज़र डैशबोर्ड का हिस्सा है)
+    // 4. Homepage se Pandit Ji card chhipakar User Dashboard mein rakhein
     document.querySelectorAll('div').forEach(card => {
       if (card.children.length > 0 && card.children.length < 10 && /पूजा-पाठ पंडित व किट/.test(card.textContent) && card.offsetWidth < 320) {
         card.style.display = 'none';
       }
     });
-
-    // 4. यूज़र / पण्डित जी डैशबोर्ड के अंदर "पण्डित जी व पूजा-पाठ बुकिंग" का सीधा बटन जोड़ें
-    const dash = document.getElementById('smUserDashboardPanel');
-    if (dash && !document.getElementById('btnPanditDashRing')) {
-      const btnWrap = dash.querySelector('div:last-child');
-      if (btnWrap) {
-        const pBtn = document.createElement('button');
-        pBtn.id = 'btnPanditDashRing';
-        pBtn.style.cssText = 'background:#ea580c;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;';
-        pBtn.textContent = '🙏 पण्डित जी व पूजा-पाठ (कॉल घंटी)';
-        pBtn.onclick = () => alert('🙏 पण्डित जी डैशबोर्ड:\nशास्त्री जी व नज़दीकी वैदिक पण्डितों को पूजा-पाठ व हवन सामग्री के लिए सीधी कॉल घंटी भेज दी गई है!');
-        btnWrap.appendChild(pBtn);
-      }
-    }
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    applyMarketplaceUiRules();
-    setTimeout(applyMarketplaceUiRules, 600);
-    setTimeout(applyMarketplaceUiRules, 1500);
+    fixAllFiveItems();
+    setTimeout(fixAllFiveItems, 600);
+    setTimeout(fixAllFiveItems, 1600);
   });
 </script>
 </body>
