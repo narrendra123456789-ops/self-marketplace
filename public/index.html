@@ -21,12 +21,27 @@
 
     /* 2. Full-Width Compact Header */
     .header-bar {
+      width: 100% !important;
+      max-width: 100vw !important;
+      box-sizing: border-box !important;
+      padding: 6px 10px !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: space-between !important;
+      align-items: center !important;
       background: linear-gradient(135deg, #be185d 0%, #db2777 50%, #e11d48 100%);
-      padding: 6px 10px; position: sticky; top: 0; z-index: 100;
+      position: sticky; top: 0; z-index: 100;
       box-shadow: 0 4px 12px rgba(190, 24, 93, 0.28);
     }
     .header-inner {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+      width: 100% !important;
+      max-width: 100vw !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      flex-wrap: wrap !important;
     }
     .brand-box { display: flex; align-items: center; gap: 7px; cursor: pointer; flex-shrink: 0; }
     .bag-green {
@@ -875,14 +890,6 @@
   });
 </script>
 <script src="/core/core-engine.js"></script>
-<script src="/modules/auth-role/auth-role-window.js"></script>
-<script src="/modules/dispatch-call/rapido-job-ring.js"></script>
-<script src="/modules/language-voice/universal-translator.js"></script>
-<script src="/modules/language-voice/touch-voice-guide.js"></script>
-<script src="/modules/storefront-app/app-installer-qr.js"></script>
-<script src="/modules/storefront-app/instant-personal-website.js"></script>
-<script src="/modules/chat-comm/inapp-chat-call.js"></script>
-<script src="/modules/security-privacy/privacy-security-vault.js"></script>
 <script>
   window.addEventListener('DOMContentLoaded', () => {
     const wrap = document.createElement('div');
@@ -1090,5 +1097,7 @@
     }
   });
 </script>
+
+<script src="/core/loader.js"></script>
 </body>
 </html>
