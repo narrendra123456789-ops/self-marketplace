@@ -167,6 +167,7 @@
     .sub-view.active { display: block; }
     .toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #facc15; padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; display: none; z-index: 350; }
   </style>
+<link rel="manifest" href="/manifest.json">
 </head>
 <body>
   <!-- 1. Top Free Seller Offer Marquee Strip -->
@@ -838,6 +839,25 @@
   window.addEventListener('DOMContentLoaded', () => {
     const savedLbl = localStorage.getItem('self_lang_label');
     if (savedLbl && document.getElementById('curLangLbl')) document.getElementById('curLangLbl').textContent = savedLbl;
+  });
+</script>
+<script src="/core/core-engine.js"></script>
+<script src="/modules/auth-role/auth-role-window.js"></script>
+<script src="/modules/dispatch-call/rapido-job-ring.js"></script>
+<script src="/modules/language-voice/universal-translator.js"></script>
+<script src="/modules/language-voice/touch-voice-guide.js"></script>
+<script src="/modules/storefront-app/app-installer-qr.js"></script>
+<script src="/modules/storefront-app/instant-personal-website.js"></script>
+<script src="/modules/chat-comm/inapp-chat-call.js"></script>
+<script src="/modules/security-privacy/privacy-security-vault.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = renderAuthRoleModule() + renderRapidoRingModule() + renderTranslatorModule() + renderStorefrontAppModule() + renderChatCommModule() + renderPrivacyVaultModule();
+    document.body.appendChild(wrap);
+    const saved = localStorage.getItem('self_lang_name');
+    if (saved && document.getElementById('hdrLangText')) document.getElementById('hdrLangText').textContent = saved;
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
   });
 </script>
 </body>

@@ -1,0 +1,29 @@
+﻿<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Self. पर्सनल डिजिटल स्टोर</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    .hero { background: linear-gradient(135deg,#1e1b4b,#312e81); color: #fff; padding: 20px; text-align: center; }
+    .card { max-width: 520px; margin: 16px auto; background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+    .btn { display: inline-block; background: #059669; color: #fff; padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: 700; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1 id="shopTitle" style="margin:0;">Self. स्टोर</h1>
+    <p id="shopSub" style="margin:6px 0 0;opacity:0.9;">1-क्लिक पर्सनल वेबसाइट व डायरेक्ट ऑर्डर पोर्टल</p>
+  </div>
+  <div class="card">
+    <h3>✅ सत्यापित डिजिटल दुकान / प्रोफ़ाइल</h3>
+    <p>यहाँ से आप सीधे कैटलॉग देख सकते हैं, बिना नंबर दिखाए इन-ऐप चैट कर सकते हैं, और पैकिंग वीडियो सुरक्षा के साथ ऑर्डर बुक कर सकते हैं।</p>
+    <a href="/" class="btn">← मुख्य Self. मार्केटप्लेस पर जाएं</a>
+  </div>
+  <script>
+    const slug = decodeURIComponent(location.pathname.replace('/shop/','') || new URLSearchParams(location.search).get('shop') || 'Self-Store');
+    document.getElementById('shopTitle').textContent = slug.replace(/-/g,' ');
+  </script>
+</body>
+</html>
