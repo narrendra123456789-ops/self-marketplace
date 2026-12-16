@@ -202,7 +202,7 @@
 </style>
 </head>
 <body>
-<div id="selfMasterBar" style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;justify-content:center;"><button onclick="SelfCore.openModal('modLangVoice')" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">🌐 <span id="hdrLangText">हिंदी</span></button><button onclick="SelfCore.openModal('modAuthRole')" style="background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">🔐 रोल/Passkey</button><button onclick="SelfCore.openModal('modRapidoRing')" style="background:#d97706;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">🔔 2-4km घंटी</button><button onclick="SelfCore.openModal('modStoreApp')" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">📲 1-क्लिक वेबसाइट</button><button onclick="SelfCore.openModal('modChatComm')" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">💬 चैट/वीडियो</button><button onclick="SelfCore.openModal('modPrivacyVault')" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">🛡️ DPDP सुरक्षा</button></div>
+
   <!-- 1. Top Free Seller Offer Marquee Strip -->
   <div class="top-offer-strip">
     <div class="marquee-run" id="freeOfferMarquee">
@@ -234,7 +234,7 @@
           <input type="text" id="searchInp" placeholder="खोजें या बोलें..." />
           <button class="voice-btn" onclick="startVoiceSearch()">🎙️ बोलें</button>
         </div>
-        <button class="cat-drop-btn" onclick="toggleCatDrawer()">📂 कैटेगरी ▾</button>
+        <button class="cat-drop-btn" onclick="toggleCatDrawer()">📂 कैटेगरी ▾</button> <button type="button" onclick="SelfCore.openModal('modLangVoice')" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;">🌐 <span id="hdrLangText">हिंदी</span></button> 
       </div>
 
       <div class="right-cluster">
@@ -890,6 +890,55 @@
     document.body.appendChild(wrap);
     const saved = localStorage.getItem('self_lang_name');
     if (saved && document.getElementById('hdrLangText')) document.getElementById('hdrLangText').textContent = saved;
+  });
+</script>
+<div id="smUserDashboardPanel" style="display:none;max-width:960px;margin:10px auto;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(6,95,70,0.08);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <div style="font-weight:800;color:#065f46;font-size:0.95rem;">
+      👤 यूज़र डैशबोर्ड • सक्रिय भूमिका: <span id="smDashRoleBadge" style="background:#059669;color:#fff;padding:2px 9px;border-radius:999px;font-size:0.78rem;">ग्राहक</span>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button onclick="SelfCore.openModal('modAuthRole')" style="background:#047857;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:0.76rem;font-weight:700;cursor:pointer;">🔄 रोल बदलें</button>
+      <button onclick="smLogoutDashboard()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:0.76rem;font-weight:700;cursor:pointer;">लॉगआउट</button>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <button onclick="SelfCore.openModal('modRapidoRing')" style="background:#d97706;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🔔 2-4km घंटी (Dispatch)</button>
+    <button onclick="SelfCore.openModal('modStoreApp')" style="background:#2563eb;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">📲 1-क्लिक वेबसाइट (/shop)</button>
+    <button onclick="SelfCore.openModal('modChatComm')" style="background:#059669;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">💬 चैट व पैकिंग वीडियो</button>
+    <button onclick="SelfCore.openModal('modPrivacyVault')" style="background:#991b1b;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🛡️ DPDP सुरक्षा वॉल्ट</button>
+  </div>
+</div>
+
+<script>
+  function smShowUserDashboard(roleName) {
+    const panel = document.getElementById('smUserDashboardPanel');
+    const badge = document.getElementById('smDashRoleBadge');
+    if (badge && roleName) badge.textContent = roleName;
+    if (panel) panel.style.display = 'block';
+  }
+  function smLogoutDashboard() {
+    localStorage.removeItem('self_logged_in');
+    const panel = document.getElementById('smUserDashboardPanel');
+    if (panel) panel.style.display = 'none';
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    // लॉगिन बटन पर क्लिक होते ही पहले लॉगिन/रोल-चुनाव पॉप-अप खोलें
+    document.querySelectorAll('button, a').forEach(el => {
+      const t = (el.textContent || '').trim();
+      if (/^(लॉगिन|Login|Sign In|लॉग इन)$/i.test(t) && !el.closest('#modAuthRole')) {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          SelfCore.openModal('modAuthRole');
+        });
+      }
+    });
+
+    // यदि यूज़र पहले से लॉगिन है, तो उसका डैशबोर्ड दिखाएं
+    if (localStorage.getItem('self_logged_in') === '1') {
+      smShowUserDashboard(localStorage.getItem('self_active_role') || 'ग्राहक');
+    }
   });
 </script>
 </body>
