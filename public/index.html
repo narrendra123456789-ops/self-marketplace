@@ -217,18 +217,18 @@
 </style>
 
 
+
 <style id="sm-clean-fix">
   .goog-te-banner-frame.skiptranslate, iframe.skiptranslate, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
   body { top: 0px !important; position: static !important; max-width: 100vw !important; overflow-x: hidden !important; margin: 0 !important; }
   .row-strip-bar { display: none !important; }
   .header-bar, .header-inner {
     width: 100% !important; max-width: 100vw !important; box-sizing: border-box !important;
-    padding: 4px 12px !important; margin: 0 !important;
+    padding: 6px 10px !important; margin: 0 !important;
     display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important;
-    zoom: 0.88;
   }
-  .brand-box, .right-cluster { flex-shrink: 0 !important; }
-  .search-cluster { flex: 1 1 auto !important; min-width: 100px !important; max-width: 45vw !important; }
+  .brand-box, .right-cluster { flex-shrink: 0 !important; display: flex !important; align-items: center !important; gap: 6px !important; }
+  .search-cluster { flex: 1 1 auto !important; min-width: 110px !important; }
 </style>
 </head>
 <body>
@@ -1119,38 +1119,43 @@
 
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
+
 <script id="sm-auto-trans">
   setInterval(function() {
     document.body.style.top = "0px";
     const f = document.querySelector("iframe.skiptranslate");
     if (f) f.style.display = "none";
 
-    // यदि कोई भाषा चुनी हुई है और Google Translate अभी तक उस भाषा में नहीं है, तो ट्रिगर करें
-    const saved = (localStorage.getItem("self_lang") || "").slice(0,2);
-    const sel = document.querySelector(".goog-te-combo");
-    if (saved && saved !== "hi" && sel && sel.value !== saved) {
-      sel.value = saved;
-      sel.dispatchEvent(new Event("change"));
-    }
+    // Login बटन के बगल वाले खाली काले बॉक्स में पीला ठेला कार्ट और लाल 0 बैज दिखाएं
+    document.querySelectorAll(".right-cluster button, .right-cluster div, header button").forEach(function(el) {
+      if (el.closest(".right-cluster") && (el.textContent || "").trim() === "" && el.offsetWidth >= 28 && !el.querySelector("svg, img, span")) {
+        el.innerHTML = '<span style="font-size:16px;filter:sepia(1) saturate(5) hue-rotate(5deg);">🛒</span><span id="smCartCount" style="background:#ef4444;color:#fff;font-size:11px;font-weight:800;padding:1px 5px;border-radius:999px;margin-left:3px;">0</span>';
+        el.style.display = "inline-flex";
+        el.style.alignItems = "center";
+        el.style.justifyContent = "center";
+        el.style.cursor = "pointer";
+      }
+    });
 
-    // भाषा पॉपअप के सभी बटनों को Google Translate से जोड़ें
+    // भाषा बटन क्लिक पर Google Translate कुकी सेट करके रीलोड करें ताकि नीला बैनर भी अनुवादित हो
     document.querySelectorAll("#sm-lang-picker button, #modLangVoice button").forEach(function(btn) {
-      if (btn.dataset.gtHooked) return;
+      if (btn.dataset.gtReload) return;
       const t = btn.textContent || "";
       const map = { "English":"en", "ગુજરાતી":"gu", "ਪੰਜਾਬੀ":"pa", "मराठी":"mr", "বাংলা":"bn", "தமிழ்":"ta", "తెలుగు":"te", "اردو":"ur", "日本語":"ja", "العربية":"ar", "Español":"es", "Français":"fr", "हिंदी":"hi" };
       for (const [k, code] of Object.entries(map)) {
         if (t.includes(k)) {
-          btn.dataset.gtHooked = "1";
-          btn.addEventListener("click", function() {
+          btn.dataset.gtReload = "1";
+          btn.onclick = function(e) {
+            e.preventDefault(); e.stopPropagation();
             localStorage.setItem("self_lang", code);
             document.cookie = "googtrans=/hi/" + code + "; path=/";
-            const c = document.querySelector(".goog-te-combo");
-            if (c) { c.value = code; c.dispatchEvent(new Event("change")); }
-          });
+            document.cookie = "googtrans=/hi/" + code + "; domain=" + location.hostname + "; path=/";
+            location.reload();
+          };
         }
       }
     });
-  }, 600);
+  }, 500);
 </script>
 </body>
 </html>
