@@ -975,7 +975,7 @@
   .sm-red-buy-icon:hover { transform: scale(1.06); }
 </style>
 
-<!-- Flipkart-Style Cart Drawer (Green Header Strip ke saath) -->
+<!-- Flipkart-Style Cart Drawer -->
 <div id="smCartDrawer" class="notranslate" translate="no" style="display:none;position:fixed;inset:0;background:rgba(6,95,70,0.32);backdrop-filter:blur(4px);z-index:10000;justify-content:flex-end;">
   <div style="background:#fff;width:100%;max-width:410px;height:100%;display:flex;flex-direction:column;box-shadow:-8px 0 25px rgba(0,0,0,0.15);">
     <div style="display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#065f46,#059669);color:#fff;padding:14px 16px;">
@@ -996,6 +996,7 @@
   </div>
 </div>
 
+<script src="/modules/admin-studio/visual-customizer.js"></script>
 <script>
   window.SM_CART = JSON.parse(localStorage.getItem('sm_cart_items') || '[]');
 
@@ -1009,7 +1010,6 @@
     const totalEl = document.getElementById('smCartTotalAmt');
     if (totalEl) totalEl.textContent = '' + totalPrice.toLocaleString('en-IN');
 
-    // Header ke cart counter ko update karein
     document.querySelectorAll('header button, header a, nav button, nav a').forEach(el => {
       if (el.dataset.cartFixed === '1') {
         el.innerHTML = '🛒 <span style="font-weight:800;">' + totalQty + '</span>';
@@ -1072,7 +1072,7 @@
   }
 
   function applyCleanRedBuyAndRemoveStrips() {
-    // 1. Beech wali kali patti ('Mobiles & Tech', 'Fashion & Rental', 'Services & Kirana', 'All (11)') hataein
+    // 1. बीच वाली काली पट्टी ('Mobiles & Tech', 'Fashion & Rental', 'Services & Kirana', 'All (11)') हटाएं
     document.querySelectorAll('div, section, header, p, span, h2, h3, h4, button').forEach(el => {
       const t = (el.textContent || '').trim();
       if (/^(Mobiles\s*&\s*Tech|Fashion\s*&\s*Rental|Services\s*&\s*Kirana|All\s*\(\d+\)\s*→?|All\s*\d+)$/i.test(t) && el.children.length <= 2) {
@@ -1081,7 +1081,7 @@
       }
     });
 
-    // 2. Top-right Cart counter ko click karne par seedha Cart Drawer kholein
+    // 2. Top-right Cart counter को क्लिक करने पर सीधा Cart Drawer खोलें
     document.querySelectorAll('header button, header a, nav button, nav a').forEach(el => {
       const txt = (el.textContent || '').trim();
       if ((/^\d+$/.test(txt) || txt.includes('🛒')) && !el.dataset.cartFixed && el.offsetWidth > 20 && el.offsetWidth < 80) {
@@ -1092,18 +1092,16 @@
       }
     });
 
-    // 3. Thaili (Cart button) hataein aur Buy ko bina silver circle wale Red Icon mein badlein
+    // 3. थैली (Cart button) हटाएं और Buy को बिना सिल्वर सर्कल वाले Red Icon (या एडमिन अपलोड PNG) में बदलें
     document.querySelectorAll('button').forEach(btn => {
       const txt = (btn.textContent || '').trim();
       const title = (btn.title || '').trim();
 
-      // Thaili / Cart button poori tarah hata dein (kyunki jagah kam hai aur Buy se seedha cart mein jayega)
       if (/^\+?\s*Cart$/i.test(txt) || title === 'Add to Cart' || btn.classList.contains('sm-mini-cart-btn')) {
         btn.style.display = 'none';
         return;
       }
 
-      // Buy -> Bina silver circle ke clean Red Buy Icon
       if (/^(Buy|खरीदना)$/i.test(txt) || title === 'Buy Now' || btn.classList.contains('sm-glossy-buy-btn') || btn.dataset.redBuyDone) {
         if (btn.dataset.redBuyDone === '1') return;
         btn.dataset.redBuyDone = '1';
@@ -1111,12 +1109,20 @@
         btn.setAttribute('translate', 'no');
         btn.title = 'Buy & Add to Cart';
         btn.style.cssText = '';
-        btn.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
-          <span style="color:#ffffff;font-weight:800;font-size:0.78rem;letter-spacing:0.2px;">Buy</span>`;
+
+        const customPng = window.SM_LIVE_CFG && window.SM_LIVE_CFG.buyIconDataUrl;
+        if (customPng) {
+          btn.style.background = 'transparent';
+          btn.style.boxShadow = 'none';
+          btn.innerHTML = `<img src="${customPng}" style="height:30px;width:auto;object-fit:contain;">`;
+        } else {
+          btn.innerHTML = `
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span style="color:#ffffff;font-weight:800;font-size:0.78rem;letter-spacing:0.2px;">Buy</span>`;
+        }
 
         btn.onclick = function(e) {
           e.stopPropagation();
@@ -1130,7 +1136,7 @@
       }
     });
 
-    // 4. Homepage se Pandit Ji / Puja Kit service card chhipayein
+    // 4. होमपेज से पंडित जी / पूजा किट सेवा कार्ड छिपाएं
     document.querySelectorAll('div').forEach(card => {
       if (card.children.length > 0 && card.children.length < 10 && /(पूजा-पाठ पंडित|पंडित जी व पूजा किट)/.test(card.textContent) && card.offsetWidth < 320) {
         card.style.display = 'none';
