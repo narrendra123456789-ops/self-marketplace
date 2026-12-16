@@ -361,23 +361,21 @@
 })();
 </script>
 
+
+
 <style id="sm-zero-left-cut">
-  html {
+  html, body {
     width: 100% !important;
-    overflow-x: hidden !important;
-  }
-  body {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 auto !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
     padding: 0 !important;
-    position: relative !important;
     left: 0 !important;
     right: 0 !important;
     transform: none !important;
     overflow-x: hidden !important;
   }
-  body > div, body > main, body > section, header, .header-bar {
+  header, .header-bar, .ticker-bar, .hero-banner, .app-wrap, .page-wrap, .main-wrap, main {
+    width: 100% !important;
     max-width: 100% !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
@@ -427,7 +425,7 @@
       <button type="button" id="hdrLangBtn" class="btn-tts" onclick="if(window.openLangModal)openLangModal()">🌐 भाषा</button>
       <button type="button" class="btn-tts" onclick="if(window.toggleVoiceGuide)toggleVoiceGuide()">🔊 सुनें</button>
       <button type="button" class="btn-tts" onclick="if(window.openQrModal)openQrModal()">📱 QR</button>
-      <button type="button" class="btn-login-front" onclick="if(window.openAuthModal)openAuthModal()">Login</button>
+      <button type="button" id="loginBtn" class="btn-login-front" onclick="if(window.openLoginModal)openLoginModal()">Login</button>
       <button type="button" class="cart-black-btn" onclick="if(window.openCartDrawer)openCartDrawer()" aria-label="Cart">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
           <path d="M2.5 4H5.2L7.4 14.2C7.6 15.1 8.4 15.7 9.3 15.7H17.6C18.5 15.7 19.3 15.1 19.5 14.2L21.2 7.2H6.2" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1219,7 +1217,7 @@
     // किसी भी पुराने डमी लॉगिन पॉप-अप को रोककर हमारा फ्रेश 2-स्टेप लॉगिन जोड़ें
     document.querySelectorAll('header button, header a, nav button, nav a').forEach(el => {
       const t = (el.textContent || '').trim();
-      if (/^(Login|लॉगिन|Sign In)$/i.test(t) || t.includes('')) {
+      if (/^(Login|लॉगिन|Sign In)$/i.test(t) ) {
         el.dataset.isHeaderLogin = '1';
         el.textContent = 'Login';
         el.onclick = (e) => {
