@@ -215,17 +215,19 @@
     color: #ffffff !important;
   }
 </style>
+
 <style id="sm-clean-fix">
   .goog-te-banner-frame.skiptranslate, iframe.skiptranslate, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
   body { top: 0px !important; position: static !important; max-width: 100vw !important; overflow-x: hidden !important; margin: 0 !important; }
+  .row-strip-bar { display: none !important; }
   .header-bar, .header-inner {
     width: 100% !important; max-width: 100vw !important; box-sizing: border-box !important;
-    padding-left: 8px !important; padding-right: 8px !important; margin: 0 !important;
-    display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 4px !important;
+    padding: 4px 12px !important; margin: 0 !important;
+    display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important;
+    zoom: 0.88;
   }
-  .brand-box, .right-cluster { flex-shrink: 0 !important; max-width: 100% !important; }
-  .search-cluster { flex: 1 1 160px !important; min-width: 120px !important; max-width: 100% !important; }
-  .row-strip-bar { display: none !important; }
+  .brand-box, .right-cluster { flex-shrink: 0 !important; }
+  .search-cluster { flex: 1 1 auto !important; min-width: 100px !important; max-width: 45vw !important; }
 </style>
 </head>
 <body>
@@ -1113,23 +1115,40 @@
 <script src="/core/loader.js"></script>
 
 <div id="google_translate_element" style="display:none;"></div>
+
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 <script id="sm-auto-trans">
-  function googleTranslateElementInit() {
-    new google.translate.TranslateElement({ pageLanguage: "hi", autoDisplay: false }, "google_translate_element");
-  }
-  window.setSiteLanguage = function(code) {
-    document.cookie = "googtrans=/hi/" + code + "; path=/";
-    document.cookie = "googtrans=/hi/" + code + "; domain=" + location.hostname + "; path=/";
-    const sel = document.querySelector(".goog-te-combo");
-    if (sel) { sel.value = code; sel.dispatchEvent(new Event("change")); }
-    else { location.reload(); }
-  };
   setInterval(function() {
     document.body.style.top = "0px";
-    const frame = document.querySelector("iframe.skiptranslate");
-    if (frame) frame.style.display = "none";
-  }, 500);
+    const f = document.querySelector("iframe.skiptranslate");
+    if (f) f.style.display = "none";
+
+    // यदि कोई भाषा चुनी हुई है और Google Translate अभी तक उस भाषा में नहीं है, तो ट्रिगर करें
+    const saved = (localStorage.getItem("self_lang") || "").slice(0,2);
+    const sel = document.querySelector(".goog-te-combo");
+    if (saved && saved !== "hi" && sel && sel.value !== saved) {
+      sel.value = saved;
+      sel.dispatchEvent(new Event("change"));
+    }
+
+    // भाषा पॉपअप के सभी बटनों को Google Translate से जोड़ें
+    document.querySelectorAll("#sm-lang-picker button, #modLangVoice button").forEach(function(btn) {
+      if (btn.dataset.gtHooked) return;
+      const t = btn.textContent || "";
+      const map = { "English":"en", "ગુજરાતી":"gu", "ਪੰਜਾਬੀ":"pa", "मराठी":"mr", "বাংলা":"bn", "தமிழ்":"ta", "తెలుగు":"te", "اردو":"ur", "日本語":"ja", "العربية":"ar", "Español":"es", "Français":"fr", "हिंदी":"hi" };
+      for (const [k, code] of Object.entries(map)) {
+        if (t.includes(k)) {
+          btn.dataset.gtHooked = "1";
+          btn.addEventListener("click", function() {
+            localStorage.setItem("self_lang", code);
+            document.cookie = "googtrans=/hi/" + code + "; path=/";
+            const c = document.querySelector(".goog-te-combo");
+            if (c) { c.value = code; c.dispatchEvent(new Event("change")); }
+          });
+        }
+      }
+    });
+  }, 600);
 </script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
