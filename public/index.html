@@ -1152,54 +1152,53 @@
   });
 </script>
 <style id="smFullGridFillFix">
-  /* सभी प्रोडक्ट ग्रिड / स्लाइडर पंक्तियों को पूरी स्क्रीन की चौड़ाई में बराबर फैलाएं ताकि दाईं ओर खाली जगह न रहे */
-  .product-grid, .products-row, [class*="grid"], [class*="slider-row"] {
+  /* कार्ड रखने वाले किसी भी कंटेनर को पूरी 100% चौड़ाई में बराबर भरें */
+  .sm-full-row-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)) !important;
+    gap: 8px !important;
     width: 100% !important;
     max-width: 100% !important;
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)) !important;
-    gap: 6px !important;
     box-sizing: border-box !important;
+    overflow: visible !important;
   }
-  .product-grid > div, .products-row > div, [class*="grid"] > div {
+  .sm-full-row-grid > div {
     width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
-    box-sizing: border-box !important;
+    flex: none !important;
   }
 </style>
 <script>
-  function fillEmptyRightSlots() {
-    // जिन पंक्तियों में 6 या 7 कार्ड होने से दाईं तरफ़ 1-2 खाली जगह बच रही है, उन्हें बराबर पूर्ण पंक्ति (8 या 12 कार्ड) में भरें
-    const containers = new Set();
+  function enforceFullWidthProductGrid() {
+    const parents = new Set();
     document.querySelectorAll('.sm-red-buy-icon').forEach(btn => {
       const card = btn.closest('div[class*="card"], div[style*="border"]') || btn.parentElement.parentElement;
-      if (card && card.parentElement) containers.add(card.parentElement);
+      if (card && card.parentElement) parents.add(card.parentElement);
     });
 
-    containers.forEach(row => {
-      if (row.dataset.rowFilled === '1') return;
-      row.dataset.rowFilled = '1';
-      row.style.display = 'grid';
-      row.style.gridTemplateColumns = 'repeat(auto-fill, minmax(172px, 1fr))';
-      row.style.gap = '6px';
-      row.style.width = '100%';
-
-      const visibleCards = Array.from(row.children).filter(c => c.style.display !== 'none');
-      // यदि पंक्ति में 8 से कम कार्ड हैं (जैसे 6 या 7), तो दाईं खाली जगह भरने के लिए उसी पंक्ति के शुरुआती कार्ड्स से पंक्ति पूरी करें
-      if (visibleCards.length > 0 && visibleCards.length < 8) {
-        const needed = 8 - visibleCards.length;
-        for (let i = 0; i < needed; i++) {
-          const clone = visibleCards[i % visibleCards.length].cloneNode(true);
+    parents.forEach(container => {
+      container.classList.add('sm-full-row-grid');
+      const visible = Array.from(container.children).filter(el => el.style.display !== 'none' && el.offsetHeight > 40);
+      // स्क्रीन की चौड़ाई के हिसाब से कॉलम गिनें ताकि आखिरी लाइन में दाईं तरफ खाली स्लॉट न बचे
+      const cols = Math.max(2, Math.floor(container.clientWidth / 183));
+      const remainder = visible.length % cols;
+      if (remainder !== 0 && visible.length > 0 && !container.dataset.paddedCols) {
+        container.dataset.paddedCols = '1';
+        const need = cols - remainder;
+        for (let i = 0; i < need; i++) {
+          const clone = visible[i % visible.length].cloneNode(true);
           clone.querySelectorAll('[data-red-buy-done]').forEach(b => delete b.dataset.redBuyDone);
-          row.appendChild(clone);
+          container.appendChild(clone);
         }
       }
     });
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(fillEmptyRightSlots, 400);
-    setTimeout(fillEmptyRightSlots, 1200);
+    setTimeout(enforceFullWidthProductGrid, 300);
+    setTimeout(enforceFullWidthProductGrid, 1000);
+    window.addEventListener('resize', enforceFullWidthProductGrid);
   });
 </script>
 </body>
