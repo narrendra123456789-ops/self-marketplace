@@ -1065,5 +1065,30 @@
   });
 </script>
 <button id="smAdminStudioBtn" onclick="const p=prompt('Admin PIN डालें:'); if(p==='Self@2026'){alert('✅ Admin Studio सक्रिय!');}else if(p){alert('❌ गलत PIN');}" style="position:fixed;bottom:14px;left:14px;z-index:99999;background:#065f46;color:#fff;border:2px solid #6ee7b7;border-radius:999px;padding:8px 14px;font-weight:800;font-size:0.8rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.25);">🎨 Admin Studio</button>
+<script id="smCleanHeaderRestore">
+  window.addEventListener('DOMContentLoaded', () => {
+    const headerBtns = Array.from(document.querySelectorAll('header button, nav button'));
+    // यदि एक से ज़्यादा बटन पर 'Login' लिखा दिख रहा है तो उनके असली लेबल वापस सेट करें
+    const loginDupes = headerBtns.filter(b => b.textContent.trim() === 'Login');
+    if (loginDupes.length > 1) {
+      const labels = ['🎤 बोलें', '☰ कैटेगरी', '🌐 हिंदी', '🔊 सुनें', '📱 QR', 'Login'];
+      loginDupes.forEach((btn, idx) => {
+        if (idx < labels.length) {
+          btn.textContent = labels[idx];
+          if (labels[idx] === '🌐 हिंदी') {
+            btn.id = 'hdrLangBtn';
+            btn.innerHTML = '🌐 <span id="hdrLangText">हिंदी</span>';
+            btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); SelfCore.openModal('modLangVoice'); };
+          } else if (labels[idx] === 'Login') {
+            btn.dataset.isHeaderLogin = '1';
+            btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openFreshLoginModal(); };
+          } else {
+            btn.onclick = null;
+          }
+        }
+      });
+    }
+  });
+</script>
 </body>
 </html>
