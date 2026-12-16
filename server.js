@@ -22,14 +22,6 @@ app.post('/api/validate-role', (req, res) => {
   res.json(isRoleAllowed(req.body.role));
 });
 
-try {
-    fs.writeFileSync(SITE_CFG_FILE, JSON.stringify(req.body || {}, null, 2), 'utf8');
-    res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ ok: false, msg: e.message });
-  }
-});
-
 app.get('/api/site-config', (req, res) => {
   try {
     const _fs = require('fs');
