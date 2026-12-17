@@ -1,0 +1,9 @@
+* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+    :root { --content-gutter: 6px; }
+    html { font-size: 12px; }
+    body { margin: 0; background: #eef1f6; color: #065f46; padding-bottom: 24px; overflow-x: hidden; }
+
+:root {
+  --self-green: #166534;
+  --self-green-light: #dcfce7;
+}

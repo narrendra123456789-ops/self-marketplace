@@ -1,0 +1,60 @@
+    /* Modals */
+    .modal-bg { position: fixed; inset: 0; background: rgba(6,95,70,0.38); z-index: 250; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 450px; max-height: 90vh; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .modal-hd { background: #065f46; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.95rem; }
+    .modal-bd { padding: 12px 14px; overflow-y: auto; }
+    .inp { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; margin: 3px 0 8px; font-size: 0.86rem; }
+    .btn-primary { width: 100%; background: #16a34a; color: #fff; border: none; padding: 8px; border-radius: 7px; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .role-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 8px 0; }
+    .r-tile { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 5px; text-align: center; cursor: pointer; background: #f8fafc; }
+    .r-tile:hover { border-color: #16a34a; background: #f0fdf4; }
+    .zoom-stage { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 16px; text-align: center; overflow: auto; max-height: 260px; margin-bottom: 10px; }
+    #zoomTarget { transition: transform 0.2s ease; display: inline-block; }
+
+
+
+
+  #modAuthRole, #modRapidoRing, #modLangVoice, #modStoreApp, #modChatComm, #modPrivacyVault {
+    background: rgba(6, 95, 70, 0.28) !important;
+    backdrop-filter: blur(4px) !important;
+  }
+  #modAuthRole > div > div:first-child,
+  #modRapidoRing > div > div:first-child,
+  #modLangVoice > div > div:first-child,
+  #modStoreApp > div > div:first-child,
+  #modChatComm > div > div:first-child,
+  #modPrivacyVault > div > div:first-child {
+    background: linear-gradient(135deg, #065f46, #059669) !important;
+    color: #ffffff !important;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    margin: -4px -4px 12px -4px !important;
+  }
+  #modAuthRole h3, #modRapidoRing h3, #modLangVoice h3,
+  #modStoreApp h3, #modChatComm h3, #modPrivacyVault h3 {
+    color: #ffffff !important;
+    font-size: 1rem !important;
+  }
+  #modAuthRole > div > div:first-child button,
+  #modRapidoRing > div > div:first-child button,
+  #modLangVoice > div > div:first-child button,
+  #modStoreApp > div > div:first-child button,
+  #modChatComm > div > div:first-child button,
+  #modPrivacyVault > div > div:first-child button {
+    background: rgba(255, 255, 255, 0.24) !important;
+    color: #ffffff !important;
+  }
+
+
+
+  .goog-te-banner-frame, iframe.skiptranslate, .goog-te-gadget-icon, body > .skiptranslate {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  #google_translate_element {
+    position: fixed !important;
+    left: -9999px !important;
+    top: -9999px !important;
+  }
+
