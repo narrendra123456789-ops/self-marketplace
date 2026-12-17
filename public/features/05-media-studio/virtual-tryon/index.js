@@ -1,0 +1,341 @@
+(function() {
+  const styles = `
+    .sm-tryon-modal { position:fixed; inset:0; z-index:10060; display:none; align-items:center; justify-content:center; padding:12px; background:rgba(22,101,52,.4); }
+    .sm-tryon-modal.open { display:flex; }
+    .sm-tryon-dialog { width:min(940px,100%); max-height:94vh; overflow:auto; padding:14px; border:1px solid #bbf7d0; border-radius:14px; background:#fff; color:#166534; box-shadow:0 12px 36px rgba(22,101,52,.2); }
+    .sm-tryon-head,.sm-tryon-row,.sm-tryon-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .sm-tryon-head h2 { margin:0; font-size:1.05rem; }
+    .sm-tryon-dialog button,.sm-tryon-dialog select,.sm-tryon-dialog input[type=file] { border:1px solid #bbf7d0; border-radius:8px; padding:7px 9px; background:#dcfce7; color:#166534; font-weight:800; }
+    .sm-tryon-dialog button { cursor:pointer; }
+    .sm-tryon-dialog button.primary { background:#166534; border-color:#166534; color:#fff; }
+    .sm-tryon-dialog button:disabled { opacity:.55; cursor:wait; }
+    .sm-tryon-row { justify-content:flex-start; margin:9px 0; }
+    .sm-tryon-row label { display:grid; gap:4px; font-size:.78rem; font-weight:800; }
+    .sm-tryon-row input[type=range] { width:130px; accent-color:#166534; }
+    .sm-tryon-stage { display:block; width:100%; max-height:62vh; border:1px solid #bbf7d0; border-radius:9px; background:#f0fdf4; touch-action:none; }
+    .sm-tryon-message { min-height:1.2em; font-size:.8rem; }
+  `;
+  if (!document.getElementById('sm-tryon-styles')) {
+    const style = document.createElement('style');
+    style.id = 'sm-tryon-styles';
+    style.textContent = styles;
+    document.head.appendChild(style);
+  }
+  const notify = message => {
+    if (typeof window.toast === 'function') window.toast(message);
+    else window.alert(message);
+  };
+  function readFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('कृपया image फ़ाइल चुनें।'));
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        reject(new Error('फ़ोटो 12 MB से छोटी चुनें।'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('फ़ोटो पढ़ी नहीं जा सकी।'));
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsDataURL(file);
+    });
+  }
+  function loadImage(source) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('इमेज लोड नहीं हो सकी।'));
+      image.src = source;
+    });
+  }
+  function getProductOptions() {
+    if (typeof window.SMMarketplaceProducts !== 'function') return [];
+    return window.SMMarketplaceProducts().filter(product => /fashion|apparel|clothing|कपड़ा|फैशन/i.test(product.cat || ''));
+  }
+  function open() {
+    let modal = document.getElementById('sm-tryon-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'sm-tryon-modal';
+      modal.className = 'sm-tryon-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      document.body.appendChild(modal);
+    }
+    const products = getProductOptions();
+    modal.innerHTML = `<section class="sm-tryon-dialog">
+      <div class="sm-tryon-head"><h2>ड्रेस ट्राई-ऑन (पहनकर देखें)</h2><button type="button" data-tryon-close aria-label="Close">✕</button></div>
+      <div class="sm-tryon-row">
+        <label>अपनी फ़ोटो / कैमरा <input type="file" data-tryon-person accept="image/*" capture="user"></label>
+        <label>मार्केटप्लेस ड्रेस
+          <select data-tryon-product><option value="">ड्रेस चुनें</option>${products.map((item, index) =>
+    `<option value="${index}">${String(item.title || 'Garment').replace(/[&<>"']/g, '')}</option>`).join('')}</select>
+        </label>
+        <label>या कपड़े की फ़ोटो <input type="file" data-tryon-garment accept="image/*"></label>
+      </div>
+      <div class="sm-tryon-row">
+        <label>आकार <input type="range" min="90" max="420" value="220" data-tryon-size></label>
+        <label>घुमाएं <input type="range" min="-180" max="180" value="0" data-tryon-rotate></label>
+        <span>कपड़े को खींचकर जगह बदलें।</span>
+      </div>
+      <canvas class="sm-tryon-stage" data-tryon-canvas width="900" height="560" aria-label="Try-on preview canvas"></canvas>
+      <p class="sm-tryon-message" data-tryon-message aria-live="polite">पहले अपनी फ़ोटो चुनें, फिर कपड़ा चुनें या अपलोड करें।</p>
+      <div class="sm-tryon-actions">
+        <button type="button" data-tryon-ai>AI try-on (वैकल्पिक)</button>
+        <button type="button" data-tryon-share>शेयर करें</button>
+        <button type="button" class="primary" data-tryon-download>Preview डाउनलोड करें</button>
+      </div>
+    </section>`;
+    modal.classList.add('open');
+    const canvas = modal.querySelector('[data-tryon-canvas]');
+    const context = canvas.getContext('2d');
+    if (!context) {
+      modal.querySelector('[data-tryon-message]').textContent = 'Canvas उपलब्ध नहीं है।';
+      return;
+    }
+    const personInput = modal.querySelector('[data-tryon-person]');
+    const garmentInput = modal.querySelector('[data-tryon-garment]');
+    const productSelect = modal.querySelector('[data-tryon-product]');
+    const sizeInput = modal.querySelector('[data-tryon-size]');
+    const rotateInput = modal.querySelector('[data-tryon-rotate]');
+    const message = modal.querySelector('[data-tryon-message]');
+    let personImage = null;
+    let personData = '';
+    let garmentImage = null;
+    let garmentData = '';
+    let garmentName = 'ड्रेस preview';
+    let garmentX = canvas.width / 2;
+    let garmentY = canvas.height / 2;
+    let garmentSize = Number(sizeInput.value);
+    let rotation = 0;
+    let dragging = false;
+    const productAtIndex = index => products[Number(index)];
+    const drawGarment = () => {
+      const width = garmentSize;
+      const height = width * 1.12;
+      context.save();
+      context.translate(garmentX, garmentY);
+      context.rotate(rotation * Math.PI / 180);
+      if (garmentImage) {
+        const ratio = Math.min(width / garmentImage.naturalWidth, height / garmentImage.naturalHeight);
+        const drawWidth = garmentImage.naturalWidth * ratio;
+        const drawHeight = garmentImage.naturalHeight * ratio;
+        context.drawImage(garmentImage, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
+      } else {
+        context.fillStyle = 'rgba(220,252,231,.88)';
+        context.strokeStyle = '#166534';
+        context.lineWidth = 4;
+        context.beginPath();
+        context.moveTo(-width * .22, -height * .38);
+        context.lineTo(-width * .47, -height * .23);
+        context.lineTo(-width * .36, -height * .02);
+        context.lineTo(-width * .23, -height * .10);
+        context.lineTo(-width * .18, height * .42);
+        context.lineTo(width * .18, height * .42);
+        context.lineTo(width * .23, -height * .10);
+        context.lineTo(width * .36, -height * .02);
+        context.lineTo(width * .47, -height * .23);
+        context.lineTo(width * .22, -height * .38);
+        context.lineTo(0, -height * .26);
+        context.closePath();
+        context.fill();
+        context.stroke();
+        context.fillStyle = '#166534';
+        context.font = `bold ${Math.max(14, width * .09)}px system-ui`;
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText(garmentName.slice(0, 20), 0, height * .12, width * .62);
+      }
+      context.restore();
+      context.save();
+      context.strokeStyle = '#166534';
+      context.setLineDash([6, 5]);
+      context.strokeRect(garmentX - width / 2, garmentY - height / 2, width, height);
+      context.restore();
+    };
+    const draw = () => {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#f0fdf4';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      if (personImage) {
+        const ratio = Math.min(canvas.width / personImage.naturalWidth, canvas.height / personImage.naturalHeight);
+        const width = personImage.naturalWidth * ratio;
+        const height = personImage.naturalHeight * ratio;
+        context.drawImage(personImage, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+      } else {
+        context.fillStyle = '#166534';
+        context.font = 'bold 22px system-ui';
+        context.textAlign = 'center';
+        context.fillText('अपनी फ़ोटो चुनें', canvas.width / 2, canvas.height / 2);
+      }
+      if (garmentData || garmentName !== 'ड्रेस preview') drawGarment();
+    };
+    const setPerson = async file => {
+      personData = await readFile(file);
+      personImage = await loadImage(personData);
+      draw();
+      message.textContent = 'फ़ोटो लोड हुई। कपड़े को खींचें, आकार और घुमाव बदलें।';
+    };
+    const setGarmentImage = async (data, name) => {
+      garmentData = data;
+      garmentImage = await loadImage(data);
+      garmentName = name || 'Garment';
+      draw();
+    };
+    personInput.onchange = () => {
+      if (personInput.files && personInput.files[0]) {
+        setPerson(personInput.files[0]).catch(error => {
+          console.error('Unable to load try-on person photo.', error);
+          message.textContent = error.message;
+        });
+      }
+    };
+    garmentInput.onchange = () => {
+      if (garmentInput.files && garmentInput.files[0]) {
+        readFile(garmentInput.files[0]).then(data => setGarmentImage(data, garmentInput.files[0].name))
+          .catch(error => {
+            console.error('Unable to load garment photo.', error);
+            message.textContent = error.message;
+          });
+      }
+    };
+    productSelect.onchange = async () => {
+      const product = productAtIndex(productSelect.value);
+      if (!product) {
+        garmentImage = null;
+        garmentData = '';
+        garmentName = 'ड्रेस preview';
+        draw();
+        return;
+      }
+      garmentName = String(product.title || 'ड्रेस');
+      garmentData = '';
+      garmentImage = null;
+      if (product.image) {
+        try {
+          await setGarmentImage(product.image, garmentName);
+        } catch (error) {
+          console.error('Unable to load marketplace garment photo.', error);
+          message.textContent = 'उत्पाद की फ़ोटो लोड नहीं हुई; ड्रेस का सामान्य preview दिखाया जा रहा है।';
+          draw();
+        }
+      } else {
+        draw();
+      }
+    };
+    sizeInput.oninput = () => {
+      garmentSize = Number(sizeInput.value);
+      draw();
+    };
+    rotateInput.oninput = () => {
+      rotation = Number(rotateInput.value);
+      draw();
+    };
+    const pointerPosition = event => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * canvas.width / rect.width,
+        y: (event.clientY - rect.top) * canvas.height / rect.height
+      };
+    };
+    canvas.onpointerdown = event => {
+      const point = pointerPosition(event);
+      if (Math.abs(point.x - garmentX) <= garmentSize / 2 && Math.abs(point.y - garmentY) <= garmentSize * .56) {
+        dragging = true;
+        canvas.setPointerCapture(event.pointerId);
+      }
+    };
+    canvas.onpointermove = event => {
+      if (!dragging) return;
+      const point = pointerPosition(event);
+      garmentX = point.x;
+      garmentY = point.y;
+      draw();
+    };
+    canvas.onpointerup = () => { dragging = false; };
+    canvas.onpointercancel = () => { dragging = false; };
+    modal.onclick = async event => {
+      if (event.target === modal || event.target.closest('[data-tryon-close]')) {
+        modal.classList.remove('open');
+        return;
+      }
+      if (event.target.closest('[data-tryon-download]')) {
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        link.download = 'self-virtual-tryon.png';
+        link.click();
+      }
+      if (event.target.closest('[data-tryon-share]')) {
+        if (!personImage) {
+          message.textContent = 'पहले अपनी फ़ोटो चुनें।';
+          return;
+        }
+        try {
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('Preview export नहीं हो सका।');
+          const file = new File([blob], 'self-virtual-tryon.png', { type: 'image/png' });
+          if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+            await navigator.share({ title: 'Virtual Try-On Preview', files: [file] });
+          } else {
+            message.textContent = 'इस browser में फ़ाइल sharing उपलब्ध नहीं है; Preview डाउनलोड करें।';
+          }
+        } catch (error) {
+          if (error.name !== 'AbortError') {
+            console.error('Unable to share try-on preview.', error);
+            message.textContent = 'Preview शेयर नहीं हो सका; इसे डाउनलोड करें।';
+          }
+        }
+      }
+      if (event.target.closest('[data-tryon-ai]')) {
+        if (!personData) {
+          message.textContent = 'पहले अपनी फ़ोटो चुनें।';
+          return;
+        }
+        const button = modal.querySelector('[data-tryon-ai]');
+        button.disabled = true;
+        message.textContent = 'वैकल्पिक AI try-on सर्वर से अनुरोध भेजा जा रहा है…';
+        try {
+          const response = await fetch('/api/ai/tryon', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              person: personData,
+              garment: garmentData || null,
+              preview: canvas.toDataURL('image/png'),
+              garmentName
+            })
+          });
+          if (!response.ok) {
+            const detail = await response.json().catch(() => ({}));
+            throw new Error(detail.error || 'AI API कॉन्फ़िगर नहीं है; local preview का उपयोग करें।');
+          }
+          const type = response.headers.get('content-type') || '';
+          if (type.includes('application/json')) {
+            const result = await response.json();
+            const image = result.image || result.imageData || result.imageUrl;
+            if (!image) throw new Error('AI सेवा ने preview image नहीं लौटाई।');
+            personImage = await loadImage(image);
+            personData = image;
+            draw();
+          } else {
+            const blob = await response.blob();
+            personData = await readFile(new File([blob], 'ai-tryon.png', { type: blob.type || 'image/png' }));
+            personImage = await loadImage(personData);
+            draw();
+          }
+          message.textContent = 'AI try-on preview तैयार है।';
+        } catch (error) {
+          console.error('AI try-on request failed.', error);
+          message.textContent = `${error.message} स्थानीय drag/resize preview उपलब्ध है।`;
+        } finally {
+          button.disabled = false;
+        }
+      }
+    };
+    draw();
+  }
+  window.SMVirtualTryon = { open };
+  window.SM_MOD = window.SM_MOD || {};
+  window.SM_MOD['05-media-studio_virtual-tryon'] = { active: true, init() {}, open };
+})();

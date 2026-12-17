@@ -42,6 +42,8 @@
         <button type="button" class="sm-dash-button" data-action="live-geo-ai">लाइव लोकेशन व AI सहायक</button>
         <button type="button" class="sm-dash-button" data-action="product">+ प्रोडक्ट जोड़ें</button>
         <button type="button" class="sm-dash-button" data-action="gst">GST बिलिंग व खाता</button>
+        <button type="button" class="sm-dash-button" data-action="bg-remover">बैकग्राउंड हटाएं (BG Remove)</button>
+        <button type="button" class="sm-dash-button" data-action="virtual-tryon">ड्रेस ट्राई-ऑन (पहनकर देखें)</button>
         <button type="button" class="sm-dash-button" data-action="rider">राइडर बुलाएं (2–4 km डिस्पैच)</button>
         <button type="button" class="sm-dash-button" data-action="demand">मांग भेजें (सेवा बुलाएं)</button>
         <button type="button" class="sm-dash-button" data-action="store">1-क्लिक वेबसाइट (/shop)</button>
@@ -63,6 +65,9 @@
               <input class="sm-dash-field" name="price" type="number" min="1" step="0.01" required placeholder="कीमत (₹)">
               <input class="sm-dash-field" name="stock" required placeholder="स्टॉक / यूनिट">
             </div>
+            <label class="sm-dash-field">प्रोडक्ट फ़ोटो <input type="file" name="image" accept="image/*" data-product-image></label>
+            <img data-product-preview alt="Product image preview" hidden style="width:100%;height:100px;object-fit:contain;border-radius:7px;margin-bottom:7px">
+            <button type="button" class="sm-dash-submit" data-action="bg-remove-product">बैकग्राउंड हटाएं (BG Remove)</button>
             <select class="sm-dash-field" name="category" required>
               <option value="">कैटेगरी चुनें</option><option>Mobiles &amp; Tech</option><option>Fashion &amp; Rental</option><option>Services &amp; Kirana</option>
             </select>
@@ -157,6 +162,34 @@
         case 'live-geo-ai': if (window.SMGeoAI) window.SMGeoAI.open(); else toast('लाइव लोकेशन मॉड्यूल लोड हो रहा है।'); break;
         case 'product': mount.querySelector('#sm-add-product-card').scrollIntoView({ behavior: 'smooth', block: 'center' }); mount.querySelector('[data-form="product"] [name="name"]').focus(); break;
         case 'gst': if (window.SMGstBilling) window.SMGstBilling.open(); else toast('GST बिलिंग मॉड्यूल लोड नहीं हुआ।'); break;
+        case 'bg-remover':
+          if (window.SMBgRemover) window.SMBgRemover.open();
+          else toast('BG Remove मॉड्यूल लोड नहीं हुआ।');
+          break;
+        case 'bg-remove-product': {
+          const form = action.closest('form[data-form="product"]');
+          if (!form || !window.SMBgRemover) {
+            toast('BG Remove मॉड्यूल लोड नहीं हुआ।');
+            break;
+          }
+          const input = form.querySelector('[data-product-image]');
+          const file = input.files && input.files[0];
+          window.SMBgRemover.open({
+            file,
+            onUse: dataUrl => {
+              form.dataset.productImage = dataUrl;
+              const preview = form.querySelector('[data-product-preview]');
+              preview.src = dataUrl;
+              preview.hidden = false;
+              input.value = '';
+            }
+          });
+          break;
+        }
+        case 'virtual-tryon':
+          if (window.SMVirtualTryon) window.SMVirtualTryon.open();
+          else toast('Virtual Try-On मॉड्यूल लोड नहीं हुआ।');
+          break;
         case 'rider': if (window.SMRapidoDispatch) window.SMRapidoDispatch.open(); else toast('डिस्पैच मॉड्यूल लोड नहीं हुआ।'); break;
         case 'demand': mount.querySelector('#sm-demand-card').scrollIntoView({ behavior: 'smooth', block: 'center' }); mount.querySelector('[data-form="demand"] [name="description"]').focus(); break;
         case 'pandit':
@@ -186,6 +219,26 @@
         case 'qr': if (window.generateSellerQr) window.generateSellerQr(); break;
       }
     });
+    mount.addEventListener('change', event => {
+      const input = event.target.closest('[data-product-image]');
+      if (!input || !input.files || !input.files[0]) return;
+      const file = input.files[0];
+      if (!file.type.startsWith('image/') || file.size > 12 * 1024 * 1024) {
+        toast('12 MB से छोटी image फ़ाइल चुनें।');
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => toast('प्रोडक्ट फ़ोटो पढ़ी नहीं जा सकी।');
+      reader.onload = () => {
+        const form = input.closest('form');
+        form.dataset.productImage = String(reader.result);
+        const preview = form.querySelector('[data-product-preview]');
+        preview.src = form.dataset.productImage;
+        preview.hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
     document.addEventListener('self-profile-updated', () => {
       const card = mount.querySelector('#sm-profile-card');
       if (card && window.SelfProfileKyc) card.innerHTML = window.SelfProfileKyc.renderCard();
@@ -206,10 +259,16 @@
       toast('प्रोडक्ट सूची उपलब्ध नहीं है।');
       return;
     }
-    products.unshift({ id: Date.now(), title: name, seller: localStorage.getItem('self_user_name') || 'Seller', price, old: price, stock, cat: category, icon: '📦', bg: '#dcfce7' });
+    products.unshift({ id: Date.now(), title: name, seller: localStorage.getItem('self_user_name') || 'Seller', price, old: price, stock, cat: category, icon: '📦', image: form.dataset.productImage || '', bg: '#dcfce7' });
     if (typeof renderTop8 === 'function') renderTop8();
     if (typeof renderAllRows === 'function') renderAllRows();
     form.reset();
+    form.dataset.productImage = '';
+    const preview = form.querySelector('[data-product-preview]');
+    if (preview) {
+      preview.removeAttribute('src');
+      preview.hidden = true;
+    }
     toast('प्रोडक्ट जोड़ा गया।');
   }
   function submitDemand(form) {

@@ -224,6 +224,7 @@
           <span class="sm-kyc-avatar" data-photo-placeholder ${data.photo ? 'hidden' : ''}>👤</span>
           <label class="sm-kyc-file-label">कैमरा से लें <input type="file" data-photo-input accept="image/*" capture="user"></label>
           <label class="sm-kyc-file-label">डिवाइस से अपलोड करें <input type="file" data-photo-input accept="image/*"></label>
+          <button type="button" class="sm-kyc-open" data-profile-bg-remove>बैकग्राउंड हटाएं (BG Remove)</button>
         </div>
       </section>
       <section class="sm-kyc-section">
@@ -250,6 +251,18 @@
       if (event.target === modal || event.target.closest('[data-kyc-close]')) modal.classList.remove('open');
       if (event.target.closest('[data-biometric-add]')) linkBiometric(modal);
       if (event.target.closest('[data-kyc-save]')) saveProfile(modal);
+      if (event.target.closest('[data-profile-bg-remove]')) {
+        if (!window.SMBgRemover) {
+          modal.querySelector('[data-kyc-message]').textContent = 'BG Remove मॉड्यूल उपलब्ध नहीं है।';
+          return;
+        }
+        const fileInput = Array.from(modal.querySelectorAll('[data-photo-input]'))
+          .find(input => input.files && input.files[0]);
+        window.SMBgRemover.open({
+          file: fileInput && fileInput.files[0],
+          onUse: dataUrl => applyPhotoData(dataUrl, modal, true)
+        });
+      }
     };
     modal.querySelectorAll('[data-photo-input]').forEach(input => {
       input.addEventListener('change', () => updatePhoto(input, modal));
@@ -311,30 +324,31 @@
     }
     const reader = new FileReader();
     reader.onerror = () => notify('फोटो पढ़ी नहीं जा सकी।');
-    reader.onload = () => {
-      const image = new Image();
-      image.onerror = () => notify('फोटो preview नहीं हो सका।');
-      image.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 320;
-        canvas.height = 320;
-        const context = canvas.getContext('2d');
-        if (!context) {
-          notify('फोटो तैयार नहीं हो सकी।');
-          return;
-        }
-        const crop = Math.min(image.naturalWidth, image.naturalHeight);
-        context.drawImage(image, (image.naturalWidth - crop) / 2, (image.naturalHeight - crop) / 2, crop, crop, 0, 0, 320, 320);
-        const photo = canvas.toDataURL('image/jpeg', 0.82);
-        modal.dataset.profilePhoto = photo;
-        const preview = modal.querySelector('[data-photo-preview]');
-        preview.src = photo;
-        preview.hidden = false;
-        modal.querySelector('[data-photo-placeholder]').hidden = true;
-      };
-      image.src = String(reader.result);
-    };
+    reader.onload = () => applyPhotoData(String(reader.result), modal, false);
     reader.readAsDataURL(file);
+  }
+  function applyPhotoData(source, modal, keepTransparency) {
+    const image = new Image();
+    image.onerror = () => notify('फोटो preview नहीं हो सका।');
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 320;
+      const context = canvas.getContext('2d');
+      if (!context) {
+        notify('फोटो तैयार नहीं हो सकी।');
+        return;
+      }
+      const crop = Math.min(image.naturalWidth, image.naturalHeight);
+      context.drawImage(image, (image.naturalWidth - crop) / 2, (image.naturalHeight - crop) / 2, crop, crop, 0, 0, 320, 320);
+      const photo = keepTransparency ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.82);
+      modal.dataset.profilePhoto = photo;
+      const preview = modal.querySelector('[data-photo-preview]');
+      preview.src = photo;
+      preview.hidden = false;
+      modal.querySelector('[data-photo-placeholder]').hidden = true;
+    };
+    image.src = source;
   }
   async function linkBiometric(modal) {
     const message = modal.querySelector('[data-kyc-message]');

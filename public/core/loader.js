@@ -48,6 +48,8 @@
     '/features/09-self-foundation/ca-compliance-portal/index.js',
     '/features/10-super-admin/auto-platform-monitor/index.js',
     '/features/10-super-admin/admin-studio/index.js',
+    '/features/05-media-studio/bg-remover/index.js',
+    '/features/05-media-studio/virtual-tryon/index.js',
     '/features/04-auth-security/user-profile/index.js',
     '/features/05-roles-supplychain/dashboard/index.js',
     '/features/07-dispatch-demand/live-geo-ai/index.js'

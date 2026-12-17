@@ -135,7 +135,7 @@ async function askGemini(query, providers, radiusKm) {
   }
 }
 
-app.use(express.json());
+app.use(express.json({ limit: '16mb' }));
 app.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
@@ -150,6 +150,95 @@ app.get('/shop/:slug', (req, res) => {
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, brand: brand.brandName, professionsCount: professions.length });
+});
+
+function parseImageDataUrl(value) {
+  if (typeof value !== 'string') return null;
+  const match = value.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/);
+  if (!match) return null;
+  const data = Buffer.from(match[2], 'base64');
+  if (!data.length || data.length > 10 * 1024 * 1024) return null;
+  return { mimeType: match[1], data };
+}
+
+app.post('/api/media/remove-bg', async (req, res) => {
+  const image = parseImageDataUrl(req.body && req.body.image);
+  if (!image) return res.status(400).json({ ok: false, error: 'सही PNG, JPEG या WebP image ज़रूरी है (अधिकतम 10 MB)।' });
+  const apiKey = process.env.REMOVE_BG_API_KEY;
+  if (!apiKey) return res.status(503).json({ ok: false, error: 'REMOVE_BG_API_KEY कॉन्फ़िगर नहीं है। स्थानीय Canvas विकल्प इस्तेमाल करें।' });
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  try {
+    const form = new FormData();
+    form.append('image_file', new Blob([image.data], { type: image.mimeType }), 'upload');
+    form.append('size', 'auto');
+    const response = await fetch(process.env.REMOVE_BG_API_URL || 'https://api.remove.bg/v1.0/removebg', {
+      method: 'POST',
+      headers: { 'X-Api-Key': apiKey },
+      body: form,
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      console.error('Background-removal provider returned an error.', response.status, detail.slice(0, 500));
+      return res.status(502).json({ ok: false, error: `Background-removal provider request failed (${response.status}).` });
+    }
+    const contentType = response.headers.get('content-type') || 'image/png';
+    res.setHeader('Content-Type', contentType);
+    res.send(Buffer.from(await response.arrayBuffer()));
+  } catch (error) {
+    console.error('Background-removal provider request failed.', error.name);
+    res.status(502).json({ ok: false, error: 'Background-removal provider उपलब्ध नहीं है।' });
+  } finally {
+    clearTimeout(timeout);
+  }
+});
+
+app.post('/api/ai/tryon', async (req, res) => {
+  const body = req.body || {};
+  const person = parseImageDataUrl(body.person);
+  const garment = body.garment ? parseImageDataUrl(body.garment) : null;
+  const preview = body.preview ? parseImageDataUrl(body.preview) : null;
+  if (!person || (body.garment && !garment) || (body.preview && !preview)) {
+    return res.status(400).json({ ok: false, error: 'Try-on के लिए सही PNG, JPEG या WebP image ज़रूरी है (अधिकतम 10 MB प्रति image)।' });
+  }
+  const endpoint = process.env.AI_TRYON_API_URL;
+  const apiKey = process.env.AI_TRYON_API_KEY;
+  if (!endpoint || !apiKey) {
+    return res.status(503).json({ ok: false, error: 'AI_TRYON_API_URL और AI_TRYON_API_KEY कॉन्फ़िगर नहीं हैं। स्थानीय preview इस्तेमाल करें।' });
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        person: body.person,
+        garment: body.garment || null,
+        preview: body.preview || null,
+        garmentName: String(body.garmentName || '').slice(0, 120)
+      }),
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      console.error('AI try-on provider returned an error.', response.status, detail.slice(0, 500));
+      return res.status(502).json({ ok: false, error: `AI try-on provider request failed (${response.status}).` });
+    }
+    res.setHeader('Content-Type', response.headers.get('content-type') || 'application/json');
+    res.send(Buffer.from(await response.arrayBuffer()));
+  } catch (error) {
+    console.error('AI try-on provider request failed.', error.name);
+    res.status(502).json({ ok: false, error: 'AI try-on provider उपलब्ध नहीं है।' });
+  } finally {
+    clearTimeout(timeout);
+  }
 });
 
 app.post('/api/validate-role', (req, res) => {

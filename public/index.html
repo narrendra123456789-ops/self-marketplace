@@ -408,6 +408,15 @@
       { id: 38, cat: 'Services & Kirana', disc: '-52%', icon: '🚲', bg: '#e0f2fe', title: 'Hybrid Gear Cycle', seller: 'अमित (Owner)', price: 5800, old: 12000 }
     ];
 
+    window.SMMarketplaceProducts = () => products.map(product => ({
+      id: product.id,
+      title: product.title,
+      seller: product.seller,
+      cat: product.cat,
+      icon: product.icon,
+      image: product.image || ''
+    }));
+
     const catList = ['Mobiles & Tech', 'Fashion & Rental', 'Services & Kirana'];
 
     function formatClock(endMs) {
@@ -440,7 +449,7 @@
           <div>
             <div class="zg-thumb" style="background:${it.bg};">
               <span class="zg-disc">${it.disc}</span>
-              <span>${it.icon}</span>
+              ${it.image ? `<img src="${it.image}" alt="" style="width:100%;height:100%;object-fit:contain;">` : `<span>${it.icon}</span>`}
               <span class="clock-pill" data-end="${it.endsAt}">⏱️ ${formatClock(it.endsAt)}</span>
             </div>
             <div class="zg-title">${it.title}</div>
@@ -477,7 +486,7 @@
                 <div>
                   <div class="zg-thumb" style="background:${it.bg};">
                     <span class="zg-disc">${it.disc}</span>
-                    <span>${it.icon}</span>
+                    ${it.image ? `<img src="${it.image}" alt="" style="width:100%;height:100%;object-fit:contain;">` : `<span>${it.icon}</span>`}
                   </div>
                   <div class="zg-title">${it.title}</div>
                   <div class="zg-sub">${it.seller}</div>
