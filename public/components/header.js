@@ -254,7 +254,7 @@ headerMount.innerHTML = `
         <button type="button" id="hdrLangBtn" class="btn-tts" onclick="if(window.openLangModal)openLangModal()">🌐 भाषा</button>
         <button type="button" class="btn-tts" onclick="if(window.toggleVoiceGuide)toggleVoiceGuide()">🔊 सुनें</button>
         <button type="button" class="btn-tts" onclick="if(window.openQrModal)openQrModal()">📱 QR</button>
-        <button type="button" id="loginBtn" class="btn-login-front" onclick="if(window.openLoginModal)openLoginModal()">Login</button>
+        <button type="button" id="loginBtn" class="btn-login-front" onclick="if(window.handleHeaderAuthClick)handleHeaderAuthClick();else if(window.openLoginModal)openLoginModal()">Login</button>
         <button type="button" class="cart-black-btn" onclick="if(window.openCartDrawer)openCartDrawer()" aria-label="Cart">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <path d="M2.5 4H5.2L7.4 14.2C7.6 15.1 8.4 15.7 9.3 15.7H17.6C18.5 15.7 19.3 15.1 19.5 14.2L21.2 7.2H6.2" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>

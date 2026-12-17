@@ -107,16 +107,16 @@
     .mini-buy  { background: #065f46; color: #fff; border: none; padding: 2px; font-size: 0.72rem; font-weight: 700; border-radius: 3px; cursor: pointer; }
 
     /* Modals */
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.76); z-index: 250; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(6,95,70,0.38); z-index: 250; display: none; align-items: center; justify-content: center; padding: 12px; }
     .modal-bg.open { display: flex; }
     .modal-box { background: #fff; width: 100%; max-width: 450px; max-height: 90vh; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
     .modal-hd { background: #065f46; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.95rem; }
     .modal-bd { padding: 12px 14px; overflow-y: auto; }
     .inp { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; margin: 3px 0 8px; font-size: 0.86rem; }
-    .btn-primary { width: 100%; background: #be185d; color: #fff; border: none; padding: 8px; border-radius: 7px; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .btn-primary { width: 100%; background: #16a34a; color: #fff; border: none; padding: 8px; border-radius: 7px; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
     .role-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 8px 0; }
     .r-tile { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 5px; text-align: center; cursor: pointer; background: #f8fafc; }
-    .r-tile:hover { border-color: #be185d; background: #fdf2f8; }
+    .r-tile:hover { border-color: #16a34a; background: #f0fdf4; }
     .zoom-stage { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 16px; text-align: center; overflow: auto; max-height: 260px; margin-bottom: 10px; }
     #zoomTarget { transition: transform 0.2s ease; display: inline-block; }
 
@@ -219,6 +219,7 @@
 
   <div id="header-component"></div>
   <script src="/components/header.js"></script>
+  <div id="self-dashboard-mount" style="display:none"></div>
 
   <div class="cat-drawer" id="catDrawer">
     <div class="cat-drawer-inner" id="catChipsRow"></div>
@@ -264,38 +265,9 @@
       <div>
         <span class="b-badge">SELLER CONTROL PANEL</span>
         <h2 id="sellerPanelWelcome">दुकानदार कंट्रोल पैनल</h2>
-        <p>यहाँ से 2 घंटे / 1 दिन / 4 दिन की लाइव घड़ी वाली सेल और ऊपर चलने वाली निःशुल्क ऑफ़र पट्टी चलाएं।</p>
+        <p>आपके सभी प्रबंधन टूल ऊपर डैशबोर्ड कार्ड और कार्रवाई पट्टी में उपलब्ध हैं।</p>
       </div>
       <button class="btn-login-front" onclick="showView('market')">← पब्लिक बाज़ार</button>
-    </div>
-
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:10px;">
-      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
-        <h3 style="margin:0 0 6px;">⚡ लाइव घड़ी वाली सेल लगाएं (2h / 1d / 4d)</h3>
-        <input type="text" class="inp" id="sProdName" placeholder="प्रोडक्ट का नाम (उदा. स्मार्ट LED टीवी)" />
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <input type="number" class="inp" id="sProdPrice" placeholder="सेल कीमत ₹" />
-          <input type="number" class="inp" id="sProdOld" placeholder="असली MRP ₹" />
-        </div>
-        <select class="inp" id="sProdDur">
-          <option value="7200">⏱️ 2 घंटे (2 Hours)</option>
-          <option value="86400">⏱️ 1 दिन (1 Day)</option>
-          <option value="345600">⏱️ 4 दिन (4 Days)</option>
-        </select>
-        <button class="btn-primary" onclick="sellerLaunchSale()">🚀 सेल शुरू करें</button>
-      </div>
-
-      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
-        <h3 style="margin:0 0 6px;">📢 सबसे ऊपर निःशुल्क ऑफ़र पट्टी में प्रचार भेजें</h3>
-        <input type="text" class="inp" id="freeOfferInput" placeholder="उदा. गुप्ता वस्त्र भंडार: साड़ियों पर 45% की भारी छूट!" />
-        <button class="btn-primary" style="background:#16a34a;" onclick="publishFreeOffer()">✨ निशुल्क पट्टी में जोड़ें</button>
-      </div>
-      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
-        <h3 style="margin:0 0 6px;">🏪 दुकान का सीधा वेब लिंक व QR कोड बनाएं</h3>
-        <p style="font-size:0.82rem; color:#64748b; margin:0 0 6px;">इसे प्रिंट करके दुकान पर लगाएं या WhatsApp पर भेजें—स्कैन करते ही सीधे आपकी दुकान खुलेगी:</p>
-        <input type="text" class="inp" id="shopSlugInp" placeholder="दुकान का नाम लिखें (उदा. Sharma-Electronics)" />
-        <button class="btn-primary" style="background:#1e1b4b;" onclick="generateSellerQr()">📱 मेरी दुकान का QR व लिंक बनाएं</button>
-      </div>
     </div>
   </main>
 
@@ -574,11 +546,18 @@
     window.completeLogin = (roleLabel, targetView) => {
       const name = document.getElementById('loginNameInp').value.trim() || ' (Member)';
       loggedUser = { name, role: roleLabel };
+      localStorage.setItem('self_user', JSON.stringify({ name, role: roleLabel }));
+      localStorage.setItem('self_logged_in', '1');
+      localStorage.setItem('self_user_name', name);
+      localStorage.setItem('self_active_role', roleLabel);
       const btn = document.getElementById('loginBtn');
       btn.classList.add('logged');
-      btn.textContent = '👤 ' + name.split(' ')[0];
+      btn.textContent = '👤 ' + name + ' · Dashboard';
       document.getElementById('sellerPanelWelcome').textContent = `${name} — ${roleLabel} कंट्रोल पैनल`;
-      closeLoginModal(); showView(targetView); toast(`✅ लॉगिन सफल: ${name}`);
+      closeLoginModal();
+      showView(targetView);
+      smApplyLoggedInHeaderAndDashboard(name, roleLabel);
+      toast(`✅ लॉगिन सफल: ${name}`);
     };
 
     window.sellerLaunchSale = () => {
@@ -844,34 +823,10 @@
 <script src="/core/core-engine.js"></script>
 <script>
   window.addEventListener('DOMContentLoaded', () => {
-    const wrap = document.createElement('div');
-    wrap.innerHTML = renderAuthRoleModule() + renderRapidoRingModule() + renderTranslatorModule() + renderStorefrontAppModule() + renderChatCommModule() + renderPrivacyVaultModule();
-    document.body.appendChild(wrap);
     const saved = localStorage.getItem('self_lang_name');
     if (saved && document.getElementById('hdrLangText')) document.getElementById('hdrLangText').textContent = saved;
   });
 </script>
-<!-- फ्रेश यूज़र डैशबोर्ड (केवल लॉगिन के बाद दिखेगा) -->
-<div id="smUserDashboardPanel" style="display:none;max-width:1100px;margin:10px auto;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px rgba(6,95,70,0.08);">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-    <div style="font-weight:800;color:#065f46;font-size:0.95rem;">
-      👤 <span id="smDashUserName">यूज़र</span> • <span style="font-weight:600;">यूज़र डैशबोर्ड</span> • सक्रिय भूमिका:
-      <span id="smDashRoleBadge" style="background:#059669;color:#fff;padding:2px 10px;border-radius:999px;font-size:0.78rem;">-</span>
-    </div>
-    <div style="display:flex;gap:6px;">
-      <button type="button" onclick="openRoleSwitchOnly()" style="background:#047857;color:#fff;border:none;border-radius:8px;padding:6px 11px;font-size:0.78rem;font-weight:700;cursor:pointer;">🔄 रोल बदलें</button>
-      <button type="button" onclick="smFullLogoutAll()" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 11px;font-size:0.78rem;font-weight:700;cursor:pointer;">🚪 लॉगआउट</button>
-    </div>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;">
-    <button type="button" onclick="SelfCore.openModal('modRapidoRing')" style="background:#d97706;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🔔 2-4km घंटी (Dispatch)</button>
-    <button type="button" onclick="SelfCore.openModal('modStoreApp')" style="background:#2563eb;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">📲 1-क्लिक वेबसाइट (/shop)</button>
-    <button type="button" onclick="SelfCore.openModal('modChatComm')" style="background:#059669;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">💬 चैट व पैकिंग वीडियो</button>
-    <button type="button" onclick="SelfCore.openModal('modPrivacyVault')" style="background:#991b1b;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🛡️ DPDP सुरक्षा वॉल्ट</button>
-    <button type="button" onclick="alert('🙏 पण्डित जी व वैदिक सेवा डैशबोर्ड:\nपूजा-पाठ व हवन किट बुकिंग के लिए नज़दीकी वैदिक पण्डितों को कॉल घंटी भेजी गई है!')" style="background:#ea580c;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;">🙏 पण्डित जी व पूजा-पाठ (कॉल घंटी)</button>
-  </div>
-</div>
-
 <style id="smCleanGridOverride">
   /* सभी प्रोडक्ट पंक्तियों को बिना दाईं खाली जगह के पूरी स्क्रीन चौड़ाई में बराबर ग्रिड दें */
   .sm-even-grid {
@@ -894,70 +849,49 @@
 <script>
   // 1. पहली बार लोड होने पर किसी भी पुराने डमी "" अकाउंट को साफ़ करें
   (function purgeLegacyDummyAccounts() {
-    const savedName = localStorage.getItem('self_user_name') || '';
-    if (savedName.includes('') || localStorage.getItem('userName')?.includes('')) {
+    const savedName = localStorage.getItem('self_user_name');
+    if (localStorage.getItem('self_logged_in') === '1' && (!savedName || !savedName.trim())) {
       localStorage.removeItem('self_logged_in');
       localStorage.removeItem('self_user_name');
       localStorage.removeItem('self_user_phone');
       localStorage.removeItem('self_active_role');
+      localStorage.removeItem('self_user');
       localStorage.removeItem('userName');
       localStorage.removeItem('userRole');
     }
   })();
 
   function smApplyLoggedInHeaderAndDashboard(userName, roleName) {
-    const panel = document.getElementById('smUserDashboardPanel');
-    const nameEl = document.getElementById('smDashUserName');
-    const badgeEl = document.getElementById('smDashRoleBadge');
-    if (nameEl) nameEl.textContent = userName;
-    if (badgeEl) badgeEl.textContent = roleName;
+    const panel = document.getElementById('self-dashboard-mount');
     if (panel) panel.style.display = 'block';
+    if (window.showSelfDashboard) window.showSelfDashboard(userName, roleName);
 
-    // हेडर के Login बटन पर यूज़र का अपना नाम + Logout विकल्प दिखाएं
-    document.querySelectorAll('header button, header a, nav button, nav a').forEach(btn => {
-      const t = (btn.textContent || '').trim();
-      if (/^(Login|लॉगिन|Sign In)$/i.test(t) || btn.dataset.isHeaderLogin === '1') {
-        btn.dataset.isHeaderLogin = '1';
-        btn.innerHTML = '👤 ' + userName + ' (' + roleName + ')';
-        btn.style.background = '#059669';
-        btn.style.color = '#ffffff';
-        btn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          panel.scrollIntoView({ behavior: 'smooth' });
-        };
-      }
-    });
+    const headerButton = document.getElementById('loginBtn');
+    if (headerButton) {
+      headerButton.classList.add('logged');
+      headerButton.textContent = '👤 ' + userName + ' · Dashboard';
+      headerButton.onclick = () => window.openSelfDashboard ? window.openSelfDashboard() : panel && panel.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 
   function openFreshLoginModal() {
-    const step1 = document.getElementById('authStep1Box');
-    const step2 = document.getElementById('authStep2Box');
-    const heading = document.getElementById('authModalHeading');
-    if (step1) step1.style.display = 'block';
-    if (step2) step2.style.display = 'none';
-    if (heading) heading.textContent = '🔐 चरण 1: फ्रेश अकाउंट लॉगिन';
-    SelfCore.openModal('modAuthRole');
+    if (window.openSelfLogin) window.openSelfLogin();
+    else if (window.openLoginModal) window.openLoginModal();
   }
 
   function openRoleSwitchOnly() {
     const userName = localStorage.getItem('self_user_name') || 'यूज़र';
-    const step1 = document.getElementById('authStep1Box');
-    const step2 = document.getElementById('authStep2Box');
-    const heading = document.getElementById('authModalHeading');
-    const greet = document.getElementById('verifiedUserGreeting');
-    if (step1) step1.style.display = 'none';
-    if (step2) step2.style.display = 'block';
-    if (heading) heading.textContent = '🎯 नया रोल चुनें या बदलें';
-    if (greet) greet.textContent = userName;
-    SelfCore.openModal('modAuthRole');
+    const nameInput = document.getElementById('loginNameInp');
+    if (!nameInput || !window.openLoginModal) throw new Error('Role selection modal is unavailable.');
+    nameInput.value = userName;
+    window.openLoginModal();
   }
 
   function smFullLogoutAll() {
     // पूरा लॉगिन सेशन और सभी डमी/सक्रिय अकाउंट कुंजियाँ साफ़ करें
-    ['self_logged_in', 'self_user_name', 'self_user_phone', 'self_active_role', 'userName', 'userRole', 'activeRole', 'currentUser'].forEach(k => localStorage.removeItem(k));
+    ['self_user', 'self_logged_in', 'self_user_name', 'self_user_phone', 'self_active_role', 'userName', 'userRole', 'activeRole', 'currentUser'].forEach(k => localStorage.removeItem(k));
     sessionStorage.clear();
-    const panel = document.getElementById('smUserDashboardPanel');
+    const panel = document.getElementById('self-dashboard-mount');
     if (panel) panel.style.display = 'none';
     location.reload();
   }
@@ -996,20 +930,6 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    // किसी भी पुराने डमी लॉगिन पॉप-अप को रोककर हमारा फ्रेश 2-स्टेप लॉगिन जोड़ें
-    document.querySelectorAll('header button, header a, nav button, nav a').forEach(el => {
-      const t = (el.textContent || '').trim();
-      if (/^(Login|लॉगिन|Sign In)$/i.test(t) ) {
-        el.dataset.isHeaderLogin = '1';
-        el.textContent = 'Login';
-        el.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          openFreshLoginModal();
-        };
-      }
-    });
-
     // यदि फ्रेश यूज़र लॉगिन है तो उसका नाम और डैशबोर्ड दिखाएं
     if (localStorage.getItem('self_logged_in') === '1' && localStorage.getItem('self_user_name')) {
       smApplyLoggedInHeaderAndDashboard(

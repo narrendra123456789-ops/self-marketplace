@@ -22,10 +22,16 @@ window.SelfCore = {
   },
   openModal(id) {
     const el = document.getElementById(id);
-    if (el) el.style.display = 'flex';
+    if (!el) return false;
+    if (el.classList.contains('modal-bg')) el.classList.add('open');
+    el.style.display = 'flex';
+    return true;
   },
   closeModal(id) {
     const el = document.getElementById(id);
-    if (el) el.style.display = 'none';
+    if (!el) return false;
+    el.classList.remove('open');
+    el.style.display = 'none';
+    return true;
   }
 };

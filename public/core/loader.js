@@ -47,7 +47,9 @@
     '/features/09-self-foundation/swavlamban-autopay/index.js',
     '/features/09-self-foundation/ca-compliance-portal/index.js',
     '/features/10-super-admin/auto-platform-monitor/index.js',
-    '/features/10-super-admin/admin-studio/index.js'
+    '/features/10-super-admin/admin-studio/index.js',
+    '/features/04-auth-security/user-profile/index.js',
+    '/features/05-roles-supplychain/dashboard/index.js'
   ];
-  list.forEach(src => { const s = document.createElement('script'); s.src = src; s.defer = true; document.body.appendChild(s); });
+  list.forEach(src => { const s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
 })();
