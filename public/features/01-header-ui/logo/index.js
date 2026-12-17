@@ -11,7 +11,6 @@
       padding-right: 10px !important;
       margin-left: 0 !important;
       margin-right: 0 !important;
-      zoom: 0.92;
     }
     header > div, nav > div {
       box-sizing: border-box !important;

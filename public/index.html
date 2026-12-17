@@ -6,6 +6,7 @@
   <title>Self. — Super-App Marketplace</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+    :root { --content-gutter: 6px; }
     html { font-size: 12px; }
     body { margin: 0; background: #eef1f6; color: #065f46; padding-bottom: 24px; overflow-x: hidden; }
 
@@ -13,6 +14,12 @@
     .top-offer-strip {
       background: #09090b; color: #facc15; font-size: 0.85rem; font-weight: 800;
       padding: 4px 0; overflow: hidden; white-space: nowrap; border-bottom: 1px solid #334155;
+    }
+    .top-offer-strip, #header-component {
+      width: calc(100% - var(--content-gutter) - var(--content-gutter));
+      max-width: calc(100% - var(--content-gutter) - var(--content-gutter));
+      margin: 0 var(--content-gutter);
+      box-sizing: border-box;
     }
     .marquee-run { display: inline-block; padding-left: 100%; animation: runText 26s linear infinite; }
     .marquee-run:hover { animation-play-state: paused; }
@@ -25,7 +32,7 @@
     .c-chip { padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .c-chip.active { background: #065f46; color: #facc15; }
 
-    .wrap { width: 100%; padding: 5px 6px; }
+    .wrap { width: 100%; padding: 5px var(--content-gutter); }
 
     /* 3. SPLIT DUAL ADMIN SLIDER BANNERS (2 Equal Side-by-Side Banners) */
     .dual-banner-row {
@@ -69,6 +76,7 @@
     }
     @media (max-width: 1100px) { .zero-gap-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (max-width: 560px)  { .zero-gap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    #top8SaleRow { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 
     .zg-card {
       margin: 0 !important; padding: 4px 5px;
