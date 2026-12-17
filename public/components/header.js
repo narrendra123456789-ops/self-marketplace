@@ -14,24 +14,28 @@ headerStyles.textContent = `
     margin: 0;
     padding: 0;
     width: 100%;
+    max-width: 100%;
     overflow-x: hidden;
   }
 
-  .header-bar {
+  header, .header-bar {
+    position: relative;
+    left: 0;
+    right: 0;
     width: 100%;
+    max-width: 100%;
     min-width: 0;
-    padding: 8px 14px;
-    display: flex;
+    margin: 0;
+    padding: 8px 12px;
+    box-sizing: border-box;
     background: linear-gradient(135deg, #be185d 0%, #db2777 50%, #e11d48 100%);
-    position: sticky;
-    top: 0;
-    z-index: 100;
     box-shadow: 0 4px 12px rgba(190, 24, 93, 0.28);
   }
 
   .header-inner {
     width: 100%;
     min-width: 0;
+    margin: 0 auto;
     padding: 0;
     display: flex;
     justify-content: space-between;
@@ -69,7 +73,7 @@ headerStyles.textContent = `
     display: flex;
     align-items: center;
     gap: 5px;
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     max-width: 540px;
   }
