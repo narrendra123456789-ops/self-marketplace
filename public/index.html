@@ -303,6 +303,7 @@
         <button class="mini-cart" style="padding:5px 10px;" onclick="showView('market')">← Back</button>
       </div>
       <input type="file" id="pFile" accept="image/*" style="margin-bottom:8px;" />
+      <span id="pFileSizeBadge" style="display:block;color:#166534;font-size:.75rem;margin-bottom:6px;"></span>
       <canvas id="pCanvas" style="max-width:100%; border:1px dashed #94a3b8;"></canvas>
       <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
         <h3 style="margin:0 0 6px;">🏪 दुकान का सीधा वेब लिंक व QR कोड बनाएं</h3>
@@ -351,14 +352,18 @@
         <div class="zoom-stage">
           <div id="zoomTarget">
             <div id="zIcon" style="font-size:4.2rem;">📱</div>
+            <img id="zMainImage" alt="Product image" hidden style="display:block;max-width:100%;max-height:210px;margin:auto;object-fit:contain;">
             <div id="zName" style="font-size:1.1rem; font-weight:900; margin:5px 0;"></div>
             <div id="zSeller" style="font-size:0.85rem; color:#64748b; margin-bottom:5px;"></div>
             <div id="zPrice" style="font-size:1.15rem; font-weight:900; color:#16a34a;"></div>
           </div>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="zoom-product-actions" style="display:flex; flex-wrap:wrap; gap:8px;">
           <button class="mini-cart" style="padding:8px;" onclick="addCart(); closeZoomModal();">+ Cart में जोड़ें</button>
           <button class="btn-primary" id="zBuyBtn">📞 सीधा संपर्क करें</button>
+          <button type="button" class="sm-tryon-product-button" id="zTryonBtn" hidden>पहनकर देखें</button>
+          <button type="button" class="sm-tryon-product-button" id="z360Btn" hidden>360° / 3D देखें</button>
+          <button type="button" class="sm-tryon-product-button" id="zVideoBtn" hidden>▶ वीडियो</button>
         </div>
       </div>
     </div>
@@ -408,13 +413,75 @@
       { id: 38, cat: 'Services & Kirana', disc: '-52%', icon: '🚲', bg: '#e0f2fe', title: 'Hybrid Gear Cycle', seller: 'अमित (Owner)', price: 5800, old: 12000 }
     ];
 
+    const storeProductKey = 'self_marketplace_products';
+    const storeSlugify = value => String(value || '').normalize('NFKC').toLowerCase()
+      .replace(/[^a-z0-9\u0900-\u097f]+/g, '-').replace(/^-|-$/g, '');
+    const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
+    window.SMStoreSlugify = storeSlugify;
+    try {
+      const savedProducts = JSON.parse(localStorage.getItem(storeProductKey) || '[]');
+      if (!Array.isArray(savedProducts)) throw new Error('Stored product catalog is invalid.');
+      const restored = savedProducts.filter(item =>
+        item && Number.isFinite(Number(item.id)) && typeof item.title === 'string'
+        && typeof item.seller === 'string' && typeof item.cat === 'string'
+      ).map(item => ({
+        ...item,
+        id: Number(item.id),
+        image: typeof item.image === 'string' && /^(data:image\/|https?:\/\/|\/)/i.test(item.image) ? item.image : '',
+        bg: typeof item.bg === 'string' && /^#[0-9a-f]{6}$/i.test(item.bg) ? item.bg : '#dcfce7',
+        images: item.images && typeof item.images === 'object' ? item.images : (item.image ? { front: item.image } : {}),
+        videoAssetId: typeof item.videoAssetId === 'string' ? item.videoAssetId : '',
+        storeSlug: storeSlugify(item.storeSlug || item.seller)
+      }));
+      const savedIds = new Set(restored.map(item => String(item.id)));
+      products = [...restored, ...products.filter(item => !savedIds.has(String(item.id)))];
+    } catch (error) {
+      console.error('Unable to load saved storefront products.', error);
+    }
+    function saveStoreCatalog() {
+      try {
+        localStorage.setItem(storeProductKey, JSON.stringify(products.map(item => ({
+          id: item.id,
+          title: item.title,
+          seller: item.seller,
+          cat: item.cat,
+          icon: item.icon,
+          image: item.image || '',
+          images: item.images && typeof item.images === 'object' ? item.images : (item.image ? { front: item.image } : {}),
+          videoAssetId: item.videoAssetId || '',
+          sku: item.sku || '',
+          hsn: item.hsn || '',
+          gst: Number(item.gst) || 0,
+          colorSize: item.colorSize || '',
+          description: item.description || '',
+          price: Number(item.price) || 0,
+          old: Number(item.old) || 0,
+          stock: item.stock || '',
+          bg: /^#[0-9a-f]{6}$/i.test(item.bg || '') ? item.bg : '#dcfce7',
+          storeSlug: storeSlugify(item.storeSlug || item.seller),
+          tryOnEnabled: item.tryOnEnabled !== false,
+          isSale: !!item.isSale,
+          disc: item.disc || ''
+        }))));
+        return true;
+      } catch (error) {
+        console.error('Unable to save storefront product catalog.', error);
+        return false;
+      }
+    }
+    saveStoreCatalog();
     window.SMMarketplaceProducts = () => products.map(product => ({
       id: product.id,
       title: product.title,
       seller: product.seller,
       cat: product.cat,
       icon: product.icon,
-      image: product.image || ''
+      image: product.image || '',
+      images: product.images && typeof product.images === 'object' ? product.images : (product.image ? { front: product.image } : {}),
+      videoAssetId: product.videoAssetId || '',
+      tryOnEnabled: product.tryOnEnabled
     }));
 
     const catList = ['Mobiles & Tech', 'Fashion & Rental', 'Services & Kirana'];
@@ -445,21 +512,21 @@
       const sales = products.filter((x) => x.isSale);
       const eight = rotateArr(sales, slideTick, 8);
       document.getElementById('top8SaleRow').innerHTML = eight.map((it) => `
-        <div class="zg-card" onclick="openZoom(${it.id})">
+        <div class="zg-card" data-product-id="${it.id}" onclick="openZoom(${it.id})">
           <div>
             <div class="zg-thumb" style="background:${it.bg};">
               <span class="zg-disc">${it.disc}</span>
-              ${it.image ? `<img src="${it.image}" alt="" style="width:100%;height:100%;object-fit:contain;">` : `<span>${it.icon}</span>`}
+              ${it.image ? `<img src="${escapeHtml(it.image)}" alt="" style="width:100%;height:100%;object-fit:contain;">` : `<span>${it.icon}</span>`}
               <span class="clock-pill" data-end="${it.endsAt}">⏱️ ${formatClock(it.endsAt)}</span>
             </div>
-            <div class="zg-title">${it.title}</div>
-            <div class="zg-sub">🏪 ${it.seller}</div>
+            <div class="zg-title">${escapeHtml(it.title)}</div>
+            <div class="zg-sub">🏪 ${escapeHtml(it.seller)}</div>
           </div>
           <div>
             <div class="zg-price-line"><span class="zg-now">₹${it.price.toLocaleString('en-IN')}</span><span class="zg-old">₹${it.old}</span></div>
             <div class="zg-btns" onclick="event.stopPropagation()">
               
-              <button class="mini-buy" onclick="directCall('${it.title}','${it.seller}')" class="sm-red-buy-icon" style="width:100%;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:800;font-size:0.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;">🛒 Buy</button>
+              <button class="mini-buy" onclick="directCall(${escapeHtml(JSON.stringify(it.title))},${escapeHtml(JSON.stringify(it.seller))})" class="sm-red-buy-icon" style="width:100%;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:800;font-size:0.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;">🛒 Buy</button>
             </div>
           </div>
         </div>
@@ -482,20 +549,20 @@
           </div>
           <div class="zero-gap-grid">
             ${shown.map((it) => `
-              <div class="zg-card" onclick="openZoom(${it.id})">
+              <div class="zg-card" data-product-id="${it.id}" onclick="openZoom(${it.id})">
                 <div>
                   <div class="zg-thumb" style="background:${it.bg};">
                     <span class="zg-disc">${it.disc}</span>
-                    ${it.image ? `<img src="${it.image}" alt="" style="width:100%;height:100%;object-fit:contain;">` : `<span>${it.icon}</span>`}
+                    ${it.image ? `<img src="${escapeHtml(it.image)}" alt="" style="width:100%;height:100%;object-fit:contain;">` : `<span>${it.icon}</span>`}
                   </div>
-                  <div class="zg-title">${it.title}</div>
-                  <div class="zg-sub">${it.seller}</div>
+                  <div class="zg-title">${escapeHtml(it.title)}</div>
+                  <div class="zg-sub">${escapeHtml(it.seller)}</div>
                 </div>
                 <div>
                   <div class="zg-price-line"><span class="zg-now">${it.price === 0 ? 'निःशुल्क' : '₹' + it.price.toLocaleString('en-IN')}</span><span class="zg-old">₹${it.old}</span></div>
                   <div class="zg-btns" onclick="event.stopPropagation()">
                     
-                    <button class="mini-buy" onclick="directCall('${it.title}','${it.seller}')" class="sm-red-buy-icon" style="width:100%;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:800;font-size:0.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;">🛒 Buy</button>
+                    <button class="mini-buy" onclick="directCall(${escapeHtml(JSON.stringify(it.title))},${escapeHtml(JSON.stringify(it.seller))})" class="sm-red-buy-icon" style="width:100%;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:800;font-size:0.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;">🛒 Buy</button>
                   </div>
                 </div>
               </div>
@@ -593,15 +660,46 @@
       const it = products.find((x) => x.id === id); if (!it) return;
       currentZoom = 1; document.getElementById('zoomTarget').style.transform = 'scale(1)';
       document.getElementById('zIcon').textContent = it.icon;
+      const mainImage = document.getElementById('zMainImage');
+      const mainImageUrl = it.images && it.images.front || it.image;
+      mainImage.src = mainImageUrl || '';
+      mainImage.hidden = !mainImageUrl;
+      document.getElementById('zIcon').hidden = !!mainImageUrl;
       document.getElementById('zName').textContent = it.title;
       document.getElementById('zSeller').textContent = 'विक्रेता: ' + it.seller;
       document.getElementById('zPrice').textContent = it.price === 0 ? 'निःशुल्क सेवा' : `₹${it.price.toLocaleString('en-IN')} (MRP ₹${it.old})`;
       document.getElementById('zBuyBtn').onclick = () => { closeZoomModal(); directCall(it.title, it.seller); };
+      const tryOnButton = document.getElementById('zTryonBtn');
+      const isTryOnEligible = window.SMVirtualTryon
+        && window.SMVirtualTryon.isWearableProduct(it)
+        && it.tryOnEnabled !== false;
+      tryOnButton.hidden = !isTryOnEligible;
+      tryOnButton.onclick = () => {
+        closeZoomModal();
+        window.SMVirtualTryon.open({ product: it });
+      };
+      const anglesButton = document.getElementById('z360Btn');
+      anglesButton.hidden = !(window.SM360Viewer && window.SM360Viewer.hasAngles(it));
+      anglesButton.onclick = () => window.SM360Viewer.open(it);
+      const videoButton = document.getElementById('zVideoBtn');
+      videoButton.hidden = !it.videoAssetId;
+      videoButton.onclick = () => window.SM360Viewer.open(it, 'video');
       document.getElementById('zoomModal').classList.add('open');
     };
     window.closeZoomModal = () => document.getElementById('zoomModal').classList.remove('open');
     window.adjustZoom = (d) => { currentZoom = Math.min(2.2, Math.max(0.6, currentZoom + d)); document.getElementById('zoomTarget').style.transform = `scale(${currentZoom})`; };
     window.resetZoom = () => { currentZoom = 1; document.getElementById('zoomTarget').style.transform = 'scale(1)'; };
+    window.SMAddProducts = items => {
+      if (!Array.isArray(items) || !items.length) return false;
+      products.unshift(...items);
+      if (!saveStoreCatalog()) {
+        products.splice(0, items.length);
+        return false;
+      }
+      renderTop8();
+      renderAllRows();
+      return true;
+    };
 
     window.addCart = () => { cartCount++; document.getElementById('cartCount').textContent = cartCount; toast('🛒 Cart (' + cartCount + ')'); };
     window.directCall = (t, s) => { if (t.includes('Passport')) return showView('studio'); alert(`🔔 सीधा संपर्क:\n"${t}" के लिए ${s} को कॉल घंटी भेज दी गई है।`); };
@@ -609,20 +707,38 @@
     window.toast = (m) => { const el = document.getElementById('toast'); el.textContent = m; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 2400); };
     document.getElementById('searchInp').oninput = renderAllRows;
 
-    document.getElementById('pFile').onchange = (e) => {
+    document.getElementById('pFile').onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
+      let source;
+      try {
+        if (!window.SMImageOptimizer) throw new Error('Photo optimizer मॉड्यूल उपलब्ध नहीं है।');
+        const compressed = await window.SMImageOptimizer.optimizeFile(f, { maxDimension: 1200 });
+        source = compressed.dataUrl;
+        document.getElementById('pFileSizeBadge').textContent =
+          `पहले: ${window.SMImageOptimizer.formatBytes(compressed.beforeBytes)} → अब: ${window.SMImageOptimizer.formatBytes(compressed.afterBytes)} ✅`;
+      } catch (error) {
+        console.error('Unable to optimize passport photo.', error);
+        toast(error.message);
+        return;
+      }
       const img = new Image();
       img.onload = () => {
         const c = document.getElementById('pCanvas'), ctx = c.getContext('2d');
         c.width = 1200; c.height = 850; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1200, 850);
         for (let r = 0; r < 2; r++) for (let col = 0; col < 4; col++) { ctx.drawImage(img, 32 + col * 292, 65 + r * 390, 260, 330); ctx.strokeRect(32 + col * 292, 65 + r * 390, 260, 330); }
       };
-      img.src = URL.createObjectURL(f);
+      img.src = source;
     };
 
     renderCatChips();
     renderTop8();
     renderAllRows();
+    window.addEventListener('load', () => {
+      const requestedProductId = Number(new URLSearchParams(location.search).get('product'));
+      if (Number.isFinite(requestedProductId) && requestedProductId > 0) {
+        window.setTimeout(() => window.openZoom(requestedProductId), 250);
+      }
+    }, { once: true });
   </script>
   <!-- QR CODE & DIRECT STORE LINK MODAL -->
   <div class="modal-bg" id="qrModal">
@@ -650,7 +766,7 @@
     window.openQrModal = (mode, customShop) => {
       const origin = window.location.origin;
       if (mode === 'shop' && customShop) {
-        activeQrUrl = origin + '/?shop=' + encodeURIComponent(customShop);
+        activeQrUrl = origin + '/shop/' + encodeURIComponent(customShop);
         document.getElementById('qrModalTitle').textContent = '🏪 ' + customShop + ' — डायरेक्ट दुकान QR';
         document.getElementById('qrSubtitle').textContent = 'इस QR कोड को स्कैन करते ही किसी भी ब्राउज़र में सीधे "' + customShop + '" की दुकान खुलेगी:';
       } else {
@@ -663,7 +779,21 @@
       document.getElementById('qrModal').classList.add('open');
     };
     window.generateSellerQr = () => {
-      const s = (document.getElementById('shopSlugInp').value.trim() || (loggedUser ? loggedUser.name : 'My-Shop'));
+      const shopInput = document.querySelector('#self-dashboard-mount [data-form="qr"] #shopSlugInp')
+        || document.getElementById('shopSlugInp');
+      const sellerName = loggedUser ? loggedUser.name : localStorage.getItem('self_user_name') || 'Seller';
+      const s = (shopInput && shopInput.value.trim()) || sellerName || 'My-Shop';
+      const storeSlug = storeSlugify(s);
+      try {
+        localStorage.setItem('self_store_slug', storeSlug);
+      } catch (error) {
+        console.error('Unable to save the storefront name.', error);
+        toast('दुकान का नाम सेव नहीं हो सका।');
+      }
+      products.forEach(product => {
+        if (product.seller === sellerName) product.storeSlug = storeSlug;
+      });
+      if (!saveStoreCatalog()) toast('दुकान के उत्पाद सेव नहीं हो सके।');
       openQrModal('shop', s);
     };
     window.copyQrLink = () => {

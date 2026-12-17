@@ -221,6 +221,7 @@
         <h3>प्रोफ़ाइल फोटो</h3>
         <div class="sm-kyc-photo-row">
           <img class="sm-kyc-photo-preview" data-photo-preview src="${esc(data.photo || '')}" alt="Profile photo preview" ${data.photo ? '' : 'hidden'}>
+          <span class="sm-kyc-status" data-photo-size></span>
           <span class="sm-kyc-avatar" data-photo-placeholder ${data.photo ? 'hidden' : ''}>👤</span>
           <label class="sm-kyc-file-label">कैमरा से लें <input type="file" data-photo-input accept="image/*" capture="user"></label>
           <label class="sm-kyc-file-label">डिवाइस से अपलोड करें <input type="file" data-photo-input accept="image/*"></label>
@@ -311,7 +312,7 @@
     });
     storeNameInput.addEventListener('change', updateStoreId);
   }
-  function updatePhoto(input, modal) {
+  async function updatePhoto(input, modal) {
     const file = input.files && input.files[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
@@ -322,10 +323,16 @@
       notify('फोटो 8 MB से छोटी चुनें।');
       return;
     }
-    const reader = new FileReader();
-    reader.onerror = () => notify('फोटो पढ़ी नहीं जा सकी।');
-    reader.onload = () => applyPhotoData(String(reader.result), modal, false);
-    reader.readAsDataURL(file);
+    try {
+      if (!window.SMImageOptimizer) throw new Error('Photo optimizer मॉड्यूल उपलब्ध नहीं है।');
+      const optimized = await window.SMImageOptimizer.optimizeFile(file, { maxDimension: 800 });
+      applyPhotoData(optimized.dataUrl, modal, false);
+      modal.querySelector('[data-photo-size]').textContent =
+        `पहले: ${window.SMImageOptimizer.formatBytes(optimized.beforeBytes)} → अब: ${window.SMImageOptimizer.formatBytes(optimized.afterBytes)} ✅`;
+    } catch (error) {
+      console.error('Unable to optimize profile photo.', error);
+      notify(error.message);
+    }
   }
   function applyPhotoData(source, modal, keepTransparency) {
     const image = new Image();

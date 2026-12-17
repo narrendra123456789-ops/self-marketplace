@@ -14,6 +14,8 @@
     .sm-tryon-row input[type=range] { width:130px; accent-color:#166534; }
     .sm-tryon-stage { display:block; width:100%; max-height:62vh; border:1px solid #bbf7d0; border-radius:9px; background:#f0fdf4; touch-action:none; }
     .sm-tryon-message { min-height:1.2em; font-size:.8rem; }
+    .sm-tryon-product-button { border:1px solid #166534; border-radius:8px; padding:6px 9px; background:#dcfce7; color:#166534; font-size:.75rem; font-weight:800; cursor:pointer; white-space:nowrap; }
+    .sm-tryon-product-button:hover,.sm-tryon-product-button:focus-visible { background:#bbf7d0; outline-color:#166534; }
   `;
   if (!document.getElementById('sm-tryon-styles')) {
     const style = document.createElement('style');
@@ -35,10 +37,13 @@
         reject(new Error('फ़ोटो 12 MB से छोटी चुनें।'));
         return;
       }
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('फ़ोटो पढ़ी नहीं जा सकी।'));
-      reader.onload = () => resolve(String(reader.result));
-      reader.readAsDataURL(file);
+      if (!window.SMImageOptimizer) {
+        reject(new Error('Photo optimizer मॉड्यूल उपलब्ध नहीं है।'));
+        return;
+      }
+      window.SMImageOptimizer.optimizeFile(file, { maxDimension: 1200 })
+        .then(resolve)
+        .catch(reject);
     });
   }
   function loadImage(source) {
@@ -49,11 +54,26 @@
       image.src = source;
     });
   }
+  const wearableTerms = [
+    /लहंगा|साड़ी|दुपट्टा|सूट|कुर्ती|कपड़ा|ड्रेस|हुडी|शर्ट|जैकेट|ज्वेलरी|हार|झुमका|चूड़ी|अंगूठी|मेकअप|घड़ी|वॉच|चश्मा|जूते|शूज़|सैंडल|चप्पल|शेरवानी|कोट-पैंट|गाउन/i,
+    /\b(?:lehenga|saree|dupatta|dress|kurti|suit|hoodie|shirt|jacket|apparel|clothing|fashion|wear|jewellery|jewelry|necklace|earring|ring|bridal|watch|smartwatch|glasses|sunglasses|shoes|footwear|sandal|sneaker|sherwani|coat|blazer|gown)\b/i,
+    /\bjewellery\s+set\b/i
+  ];
+  const rentalTerms = /रेंट|रेंटल|किराए|\brent(?:al)?\b/i;
+  const rentalWearableTerms = /लहंगा|साड़ी|दुपट्टा|सूट|कुर्ती|ड्रेस|हुडी|शर्ट|जैकेट|ज्वेलरी|शेरवानी|कोट-पैंट|गाउन|\b(?:lehenga|saree|dupatta|dress|kurti|suit|hoodie|shirt|jacket|bridal|sherwani|coat|blazer|gown|jewellery\s+set)\b/i;
+  function isWearableProduct(product) {
+    const text = `${product && (product.title || product.name) || ''} ${product && (product.cat || product.category) || ''}`;
+    return wearableTerms.some(term => term.test(text))
+      || (rentalTerms.test(text) && rentalWearableTerms.test(text));
+  }
   function getProductOptions() {
     if (typeof window.SMMarketplaceProducts !== 'function') return [];
-    return window.SMMarketplaceProducts().filter(product => /fashion|apparel|clothing|कपड़ा|फैशन/i.test(product.cat || ''));
+    return window.SMMarketplaceProducts().filter(product =>
+      isWearableProduct(product) && product.tryOnEnabled !== false
+    );
   }
-  function open() {
+  function open(options) {
+    const settings = options || {};
     let modal = document.getElementById('sm-tryon-modal');
     if (!modal) {
       modal = document.createElement('div');
@@ -64,13 +84,22 @@
       document.body.appendChild(modal);
     }
     const products = getProductOptions();
+    const selectedProduct = settings.product || null;
+    let selectedIndex = -1;
+    if (selectedProduct) {
+      selectedIndex = products.findIndex(product => String(product.id) === String(selectedProduct.id));
+      if (selectedIndex < 0) {
+        products.push(selectedProduct);
+        selectedIndex = products.length - 1;
+      }
+    }
     modal.innerHTML = `<section class="sm-tryon-dialog">
       <div class="sm-tryon-head"><h2>ड्रेस ट्राई-ऑन (पहनकर देखें)</h2><button type="button" data-tryon-close aria-label="Close">✕</button></div>
       <div class="sm-tryon-row">
         <label>अपनी फ़ोटो / कैमरा <input type="file" data-tryon-person accept="image/*" capture="user"></label>
         <label>मार्केटप्लेस ड्रेस
           <select data-tryon-product><option value="">ड्रेस चुनें</option>${products.map((item, index) =>
-    `<option value="${index}">${String(item.title || 'Garment').replace(/[&<>"']/g, '')}</option>`).join('')}</select>
+    `<option value="${index}" ${index === selectedIndex ? 'selected' : ''}>${String(item.title || 'Garment').replace(/[&<>"']/g, '')}</option>`).join('')}</select>
         </label>
         <label>या कपड़े की फ़ोटो <input type="file" data-tryon-garment accept="image/*"></label>
       </div>
@@ -110,7 +139,11 @@
     let garmentSize = Number(sizeInput.value);
     let rotation = 0;
     let dragging = false;
-    const productAtIndex = index => products[Number(index)];
+    const productAtIndex = index => index === '' ? undefined : products[Number(index)];
+    if (selectedProduct) {
+      garmentName = String(selectedProduct.title || selectedProduct.name || 'ड्रेस');
+      productSelect.value = String(selectedIndex);
+    }
     const drawGarment = () => {
       const width = garmentSize;
       const height = width * 1.12;
@@ -172,10 +205,11 @@
       if (garmentData || garmentName !== 'ड्रेस preview') drawGarment();
     };
     const setPerson = async file => {
-      personData = await readFile(file);
+      const optimized = await readFile(file);
+      personData = optimized.dataUrl;
       personImage = await loadImage(personData);
       draw();
-      message.textContent = 'फ़ोटो लोड हुई। कपड़े को खींचें, आकार और घुमाव बदलें।';
+      message.textContent = `फ़ोटो compress हुई: ${window.SMImageOptimizer.formatBytes(optimized.beforeBytes)} → ${window.SMImageOptimizer.formatBytes(optimized.afterBytes)} ✅`;
     };
     const setGarmentImage = async (data, name) => {
       garmentData = data;
@@ -183,6 +217,12 @@
       garmentName = name || 'Garment';
       draw();
     };
+    if (selectedProduct && selectedProduct.image) {
+      setGarmentImage(selectedProduct.image, garmentName).catch(error => {
+        console.error('Unable to preload selected garment photo.', error);
+        message.textContent = 'उत्पाद की फ़ोटो लोड नहीं हुई; कपड़े की फ़ोटो अपलोड करें।';
+      });
+    }
     personInput.onchange = () => {
       if (personInput.files && personInput.files[0]) {
         setPerson(personInput.files[0]).catch(error => {
@@ -193,7 +233,10 @@
     };
     garmentInput.onchange = () => {
       if (garmentInput.files && garmentInput.files[0]) {
-        readFile(garmentInput.files[0]).then(data => setGarmentImage(data, garmentInput.files[0].name))
+        readFile(garmentInput.files[0]).then(async optimized => {
+          await setGarmentImage(optimized.dataUrl, garmentInput.files[0].name);
+          message.textContent = `कपड़े की फ़ोटो compress हुई: ${window.SMImageOptimizer.formatBytes(optimized.beforeBytes)} → ${window.SMImageOptimizer.formatBytes(optimized.afterBytes)} ✅`;
+        })
           .catch(error => {
             console.error('Unable to load garment photo.', error);
             message.textContent = error.message;
@@ -320,7 +363,8 @@
             draw();
           } else {
             const blob = await response.blob();
-            personData = await readFile(new File([blob], 'ai-tryon.png', { type: blob.type || 'image/png' }));
+            const optimizedPerson = await readFile(new File([blob], 'ai-tryon.png', { type: blob.type || 'image/png' }));
+            personData = optimizedPerson.dataUrl;
             personImage = await loadImage(personData);
             draw();
           }
@@ -335,7 +379,36 @@
     };
     draw();
   }
-  window.SMVirtualTryon = { open };
+  function addProductTryOnButtons() {
+    if (typeof window.SMMarketplaceProducts !== 'function') return;
+    const products = new Map(window.SMMarketplaceProducts().map(product => [String(product.id), product]));
+    document.querySelectorAll('.zg-card[data-product-id]').forEach(card => {
+      const product = products.get(card.dataset.productId);
+      const actions = card.querySelector('.zg-btns');
+      if (!actions) return;
+      let button = actions.querySelector('[data-card-tryon]');
+      if (!product || !isWearableProduct(product) || product.tryOnEnabled === false) {
+        if (button) button.remove();
+        return;
+      }
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'sm-tryon-product-button';
+        button.dataset.cardTryon = '';
+        button.textContent = 'पहनकर देखें';
+        actions.appendChild(button);
+      }
+      button.onclick = event => {
+        event.stopPropagation();
+        window.SMVirtualTryon.open({ product });
+      };
+    });
+  }
+  const cardObserver = new MutationObserver(addProductTryOnButtons);
+  cardObserver.observe(document.body, { childList: true, subtree: true });
+  window.setTimeout(addProductTryOnButtons, 0);
+  window.SMVirtualTryon = { open, isWearableProduct };
   window.SM_MOD = window.SM_MOD || {};
-  window.SM_MOD['05-media-studio_virtual-tryon'] = { active: true, init() {}, open };
+  window.SM_MOD['05-media-studio_virtual-tryon'] = { active: true, init() {}, open, isWearableProduct };
 })();

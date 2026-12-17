@@ -161,6 +161,135 @@ function parseImageDataUrl(value) {
   return { mimeType: match[1], data };
 }
 
+function localProductDescription(product, language) {
+  const details = [];
+  if (product.category) details.push(language === 'hi' ? `श्रेणी: ${product.category}` : `Category: ${product.category}`);
+  if (product.price) details.push(language === 'hi' ? `कीमत ₹${product.price}` : `Price ₹${product.price}`);
+  if (product.color) details.push(language === 'hi' ? `रंग: ${product.color}` : `Color: ${product.color}`);
+  if (product.size && product.size !== product.color) details.push(language === 'hi' ? `साइज़: ${product.size}` : `Size: ${product.size}`);
+  if (language === 'hi') {
+    return `${product.title} ${product.category ? `(${product.category})` : ''} आपकी रोज़मर्रा की ज़रूरतों के लिए एक उपयुक्त विकल्प है।${details.length ? ` ${details.join(' • ')}।` : ''} ऑर्डर करने से पहले उत्पाद की जानकारी और उपलब्धता जाँचें।`;
+  }
+  return `${product.title}${product.category ? ` (${product.category})` : ''} is a practical option for your everyday needs.${details.length ? ` ${details.join(' • ')}.` : ''} Please review the product details and availability before ordering.`;
+}
+
+async function geminiProductDescription(product, language) {
+  const prompt = [
+    `Write a concise, accurate product description in ${language === 'hi' ? 'Hindi' : 'English'}.`,
+    'Use only the supplied facts. Do not invent materials, certifications, benefits, guarantees, or claims.',
+    `Title: ${product.title}`,
+    `Category: ${product.category || 'Not specified'}`,
+    `Price: ${product.price || 'Not specified'}`,
+    `Color: ${product.color || 'Not specified'}`,
+    `Size: ${product.size || 'Not specified'}`,
+    `Platform: ${product.platform || 'Self Marketplace'}`
+  ].join('\n');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        signal: controller.signal
+      }
+    );
+    if (!response.ok) throw new Error(`Gemini request failed (${response.status}).`);
+    const data = await response.json();
+    const description = data.candidates && data.candidates[0]
+      && data.candidates[0].content && data.candidates[0].content.parts
+      && data.candidates[0].content.parts.map(part => part.text || '').join('').trim();
+    if (!description) throw new Error('Gemini returned no product description.');
+    return description.slice(0, 1200);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+app.post('/api/ai/product-description', async (req, res) => {
+  const body = req.body || {};
+  const title = typeof body.title === 'string' ? body.title.trim().slice(0, 150) : '';
+  if (!title) return res.status(400).json({ ok: false, error: 'प्रोडक्ट का नाम ज़रूरी है।' });
+  const price = body.price === undefined || body.price === '' ? '' : Number(body.price);
+  if (price !== '' && (!Number.isFinite(price) || price < 0)) {
+    return res.status(400).json({ ok: false, error: 'प्रोडक्ट की कीमत सही नहीं है।' });
+  }
+  const product = {
+    title,
+    category: typeof body.category === 'string' ? body.category.trim().slice(0, 100) : '',
+    price,
+    color: typeof body.color === 'string' ? body.color.trim().slice(0, 80) : '',
+    size: typeof body.size === 'string' ? body.size.trim().slice(0, 80) : '',
+    platform: typeof body.platform === 'string' ? body.platform.trim().slice(0, 80) : ''
+  };
+  const language = typeof body.language === 'string' && /^en(?:glish)?$/i.test(body.language.trim()) ? 'en' : 'hi';
+  if (process.env.GEMINI_API_KEY) {
+    try {
+      const description = await geminiProductDescription(product, language);
+      return res.json({ ok: true, mode: 'gemini', description });
+    } catch (error) {
+      console.error('Gemini product description failed; using local template.', error.name);
+    }
+  }
+  res.json({ ok: true, mode: 'local', description: localProductDescription(product, language) });
+});
+
+app.post('/api/ai/generate-video', async (req, res) => {
+  const body = req.body || {};
+  const title = typeof body.title === 'string' ? body.title.trim().slice(0, 150) : '';
+  const images = Array.isArray(body.images) ? body.images.slice(0, 5) : [];
+  if (!title || images.length < 4) {
+    return res.status(400).json({ ok: false, error: 'वीडियो के लिए product नाम और 4–5 images ज़रूरी हैं।' });
+  }
+  if (images.some(image => !parseImageDataUrl(image))) {
+    return res.status(400).json({ ok: false, error: 'वीडियो image में PNG, JPEG या WebP फ़ाइल दें।' });
+  }
+  const endpoint = process.env.AI_VIDEO_API_URL;
+  const apiKey = process.env.AI_VIDEO_API_KEY || process.env.GEMINI_API_KEY;
+  if (!endpoint || !apiKey) {
+    return res.status(503).json({
+      ok: false,
+      fallback: true,
+      error: 'Video API कॉन्फ़िगर नहीं है; स्थानीय 360° reel तैयार करें।'
+    });
+  }
+  let url;
+  try {
+    url = new URL(endpoint);
+    if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Unsupported video API protocol.');
+  } catch (error) {
+    console.error('AI video endpoint configuration is invalid.');
+    return res.status(500).json({ ok: false, error: 'AI_VIDEO_API_URL सही नहीं है।' });
+  }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({ title, images }),
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      console.error('AI video provider returned an error.', response.status, detail.slice(0, 300));
+      return res.status(502).json({ ok: false, error: `AI video provider request failed (${response.status}).` });
+    }
+    res.setHeader('Content-Type', response.headers.get('content-type') || 'video/webm');
+    res.send(Buffer.from(await response.arrayBuffer()));
+  } catch (error) {
+    console.error('AI video provider request failed.', error.name);
+    res.status(502).json({ ok: false, error: 'AI video provider उपलब्ध नहीं है।' });
+  } finally {
+    clearTimeout(timeout);
+  }
+});
+
 app.post('/api/media/remove-bg', async (req, res) => {
   const image = parseImageDataUrl(req.body && req.body.image);
   if (!image) return res.status(400).json({ ok: false, error: 'सही PNG, JPEG या WebP image ज़रूरी है (अधिकतम 10 MB)।' });
