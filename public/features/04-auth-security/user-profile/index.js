@@ -15,16 +15,19 @@
     .sm-kyc-close { border:0; border-radius:7px; background:#dcfce7; color:#166534; padding:5px 9px; font-weight:800; cursor:pointer; }
     .sm-kyc-section { border:1px solid #dcfce7; border-radius:10px; padding:10px; margin:9px 0; }
     .sm-kyc-section h3 { margin:0 0 8px; font-size:.92rem; color:#166534; }
+    .sm-kyc-store-fields { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .sm-kyc-store-fields label { display:grid; gap:5px; font-size:.78rem; font-weight:800; color:#166534; }
     .sm-kyc-photo-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
     .sm-kyc-photo-preview { width:76px; height:76px; border-radius:50%; object-fit:cover; background:#dcfce7; border:2px solid #86efac; }
     .sm-kyc-file-label { display:inline-flex; align-items:center; gap:5px; background:#dcfce7; color:#166534; padding:7px 9px; border-radius:7px; font-size:.8rem; font-weight:800; cursor:pointer; }
     .sm-kyc-file-label input { max-width:180px; font-size:.72rem; }
     .sm-kyc-doc-row { display:grid; grid-template-columns:minmax(135px,1fr) minmax(120px,1fr) auto; gap:7px; align-items:center; padding:7px 0; border-top:1px solid #f0fdf4; }
     .sm-kyc-doc-row:first-of-type { border-top:0; }
+    .sm-kyc-doc-filename { grid-column:2 / -1; color:#4b6b56; font-size:.72rem; overflow-wrap:anywhere; }
     .sm-kyc-input { width:100%; min-width:0; border:1px solid #bbf7d0; border-radius:7px; padding:7px; color:#166534; background:#fff; }
     .sm-kyc-note { font-size:.76rem; color:#4b6b56; margin:6px 0 0; }
     .sm-kyc-save { border:0; border-radius:8px; padding:9px 14px; background:#166534; color:#fff; font-weight:900; cursor:pointer; }
-    @media(max-width:560px) { .sm-kyc-doc-row { grid-template-columns:1fr; } }
+    @media(max-width:560px) { .sm-kyc-doc-row,.sm-kyc-store-fields { grid-template-columns:1fr; } .sm-kyc-doc-filename { grid-column:auto; } }
   `;
   if (!document.getElementById('sm-kyc-styles')) {
     const style = document.createElement('style');
@@ -41,31 +44,119 @@
   const storageKey = () => 'self_profile_kyc_' +
     encodeURIComponent(userName().trim().toLowerCase()) + '_' +
     encodeURIComponent(roleName().trim().toLowerCase());
+  function maskAadhaar(value) {
+    const text = String(value || '').trim().toUpperCase();
+    if (/^X{4}-X{4}-[0-9]{4}$/.test(text)) return text;
+    const digits = text.replace(/\D/g, '');
+    if (!digits) return '';
+    return `XXXX-XXXX-${digits.slice(-4).padStart(4, 'X')}`;
+  }
+  function maskPan(value) {
+    const text = String(value || '').trim().toUpperCase();
+    if (/^X{6}[A-Z0-9]{4}$/.test(text)) return text;
+    const characters = text.replace(/[^A-Z0-9]/g, '');
+    if (!characters) return '';
+    return `XXXXXX${characters.slice(-4).padStart(4, 'X')}`;
+  }
+  function sanitizeFileName(value) {
+    let name = String(value || '');
+    name = name.replace(/(^|[^\d])((?:\d[\s._-]*){11}\d)(?!\d)/g, (match, prefix, value) =>
+      `${prefix}XXXX-XXXX-${value.replace(/\D/g, '').slice(-4)}`);
+    name = name.replace(/(^|[^A-Z0-9])((?:[A-Z][\s._-]*){5}(?:\d[\s._-]*){4}[A-Z])(?![A-Z0-9])/gi, (match, prefix, value) => {
+      const characters = value.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+      return /^[A-Z]{5}\d{4}[A-Z]$/.test(characters)
+        ? `${prefix}XXXXXX${characters.slice(-4)}`
+        : match;
+    });
+    return name;
+  }
+  function slugifyStoreName(value) {
+    return String(value || '').normalize('NFKD').toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'STORE';
+  }
+  function generateStoreId(storeName) {
+    const slug = slugifyStoreName(storeName);
+    const usedIds = new Set();
+    Object.keys(localStorage).filter(key => key.startsWith('self_profile_kyc_') && key !== storageKey()).forEach(key => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || '{}');
+        if (saved.storeId) usedIds.add(saved.storeId);
+      } catch (error) {
+        console.error('Unable to inspect another saved store profile.', error);
+      }
+    });
+    const start = window.crypto && crypto.getRandomValues
+      ? crypto.getRandomValues(new Uint32Array(1))[0] % 9000
+      : Math.floor(Math.random() * 9000);
+    for (let offset = 0; offset < 9000; offset++) {
+      const digits = String(1000 + ((start + offset) % 9000));
+      const candidate = `SELF-${slug}-${digits}`;
+      if (!usedIds.has(candidate)) return candidate;
+    }
+    throw new Error('No unused four-digit Store ID is available.');
+  }
   const roleDocuments = role => {
     const value = String(role || '').toLowerCase();
     if (/राइडर|ड्राइवर|rider|driver/.test(value)) {
       return [
         ['dl', 'ड्राइविंग लाइसेंस (DL)'],
         ['rc', 'वाहन RC'],
-        ['identity', 'आधार / ID']
+        ['aadhaar', 'आधार कार्ड (Aadhaar Card) / ID'],
+        ['pan', 'पैन कार्ड (PAN Card)']
       ];
     }
     if (/डॉक्टर|मैकेनिक|मिस्त्री|कारीगर|प्रोफेशनल|पंडित|इलेक्ट्रीशियन|प्लंबर|doctor|mechanic|technician|professional|artisan|pandit/.test(value)) {
       return [
         ['license', 'संबंधित प्रमाणपत्र / लाइसेंस'],
-        ['identity', 'आधार / ID']
+        ['aadhaar', 'आधार कार्ड (Aadhaar Card)'],
+        ['pan', 'पैन कार्ड (PAN Card)']
       ];
     }
     return [
       ['gst', 'GST नंबर / प्रमाणपत्र'],
       ['fssai', 'FSSAI लाइसेंस (फ़ूड/किराना)'],
-      ['shop_id', 'दुकान रजिस्ट्रेशन / ID']
+      ['shop_id', 'दुकान रजिस्ट्रेशन / ID'],
+      ['aadhaar', 'आधार कार्ड (Aadhaar Card)'],
+      ['pan', 'पैन कार्ड (PAN Card)']
     ];
   };
-  const blankData = () => ({ photo: '', biometric: null, documents: {} });
+  const blankData = () => ({ photo: '', biometric: null, documents: {}, storeName: '', storeId: '' });
   function loadData() {
     try {
-      return Object.assign(blankData(), JSON.parse(localStorage.getItem(storageKey()) || '{}'));
+      const data = Object.assign(blankData(), JSON.parse(localStorage.getItem(storageKey()) || '{}'));
+      data.documents = data.documents && typeof data.documents === 'object' ? data.documents : {};
+      let sanitized = false;
+      [['aadhaar', maskAadhaar], ['identity', maskAadhaar], ['pan', maskPan]].forEach(([id, mask]) => {
+        const doc = data.documents[id];
+        if (doc) {
+          if (doc.number) {
+            const masked = mask(doc.number);
+            if (masked !== doc.number) {
+              doc.number = masked;
+              sanitized = true;
+            }
+          }
+        }
+      });
+      Object.values(data.documents).forEach(doc => {
+        if (doc && doc.fileName) {
+          const safeFileName = sanitizeFileName(doc.fileName);
+          if (safeFileName !== doc.fileName) {
+            doc.fileName = safeFileName;
+            sanitized = true;
+          }
+        }
+      });
+      if (sanitized) {
+        try {
+          localStorage.setItem(storageKey(), JSON.stringify(data));
+        } catch (error) {
+          console.error('Unable to persist masked identity data; removing the unsanitized profile.', error);
+          localStorage.removeItem(storageKey());
+          return blankData();
+        }
+      }
+      return data;
     } catch (error) {
       console.error('Unable to read saved profile data.', error);
       return blankData();
@@ -114,10 +205,18 @@
         <div><strong>${esc(label)}</strong><br><span class="sm-kyc-status" data-doc-status>${esc(saved.status || 'Pending')}</span></div>
         <input class="sm-kyc-input" type="text" data-doc-number="${id}" value="${esc(saved.number || '')}" placeholder="नंबर / विवरण" aria-label="${esc(label)} नंबर">
         <label class="sm-kyc-file-label">फ़ाइल चुनें <input type="file" data-doc-file="${id}" accept="image/*,.pdf,application/pdf" aria-label="${esc(label)} फ़ाइल"></label>
+        <span class="sm-kyc-doc-filename" data-doc-filename>${esc(saved.fileName || 'कोई फ़ाइल नहीं चुनी')}</span>
       </div>`;
     }).join('');
     modal.innerHTML = `<div class="sm-kyc-dialog">
       <div class="sm-kyc-head"><h2>मेरी प्रोफ़ाइल व वेरिफिकेशन (KYC)</h2><button type="button" class="sm-kyc-close" data-kyc-close aria-label="Close">✕</button></div>
+      <section class="sm-kyc-section">
+        <h3>स्टोर प्रोफ़ाइल</h3>
+        <div class="sm-kyc-store-fields">
+          <label>स्टोर का नाम (Store Name)<input class="sm-kyc-input" type="text" data-store-name value="${esc(data.storeName || '')}" placeholder="अपनी दुकान / स्टोर का नाम"></label>
+          <label>स्टोर आईडी (Auto Store ID)<input class="sm-kyc-input" type="text" data-store-id value="${esc(data.storeId || '')}" placeholder="नाम डालने पर बनेगी" readonly></label>
+        </div>
+      </section>
       <section class="sm-kyc-section">
         <h3>प्रोफ़ाइल फोटो</h3>
         <div class="sm-kyc-photo-row">
@@ -135,6 +234,7 @@
       </section>
       <section class="sm-kyc-section">
         <h3>${esc(roleName())} के दस्तावेज़</h3>${docMarkup}
+        <p class="sm-kyc-note sm-kyc-privacy-note">सुरक्षा नियम: सेव करने के बाद आपका पूरा आधार/पैन नंबर हटा दिया जाता है। एडमिन को भी केवल क्रॉस-क्रॉस (<code>XXXX</code>) रूप में आखिरी 4 अंक ही दिखते हैं।</p>
         <p class="sm-kyc-note">दस्तावेज़ की फ़ाइल का नाम और नंबर इस ब्राउज़र में सेव होंगे; फ़ाइल किसी सर्वर पर अपलोड नहीं होती। सत्यापन के बाद ही स्थिति Verified होगी।</p>
       </section>
       <button type="button" class="sm-kyc-save" data-kyc-save>प्रोफ़ाइल सेव करें</button>
@@ -144,6 +244,8 @@
     modal.dataset.profilePhoto = data.photo || '';
     modal.dataset.biometric = data.biometric ? JSON.stringify(data.biometric) : '';
     modal.dataset.documents = JSON.stringify(data.documents || {});
+    modal.dataset.profileStoreName = data.storeName || '';
+    modal.dataset.profileStoreId = data.storeId || '';
     modal.onclick = event => {
       if (event.target === modal || event.target.closest('[data-kyc-close]')) modal.classList.remove('open');
       if (event.target.closest('[data-biometric-add]')) linkBiometric(modal);
@@ -157,14 +259,44 @@
         const row = input.closest('[data-kyc-doc]');
         if (!row || !input.files || !input.files[0]) return;
         const docsNow = JSON.parse(modal.dataset.documents || '{}');
-        const item = docsNow[input.dataset.docFile] || {};
-        item.fileName = input.files[0].name;
+        const docId = input.dataset.docFile;
+        const item = docsNow[docId] || {};
+        item.fileName = sanitizeFileName(input.files[0].name);
         item.status = 'Pending';
-        docsNow[input.dataset.docFile] = item;
+        docsNow[docId] = item;
         modal.dataset.documents = JSON.stringify(docsNow);
         row.querySelector('[data-doc-status]').textContent = 'Pending';
+        row.querySelector('[data-doc-filename]').textContent = item.fileName;
+        input.value = '';
       });
     });
+    const storeNameInput = modal.querySelector('input[data-store-name]');
+    const storeIdInput = modal.querySelector('input[data-store-id]');
+    const updateStoreId = () => {
+      const currentName = storeNameInput.value.trim();
+      if (!currentName) {
+        modal.dataset.profileStoreName = '';
+        modal.dataset.profileStoreId = '';
+        storeIdInput.value = '';
+        storeIdInput.setAttribute('value', '');
+        return;
+      }
+      if (!modal.dataset.profileStoreId || currentName !== modal.dataset.profileStoreName) {
+        try {
+          modal.dataset.profileStoreId = generateStoreId(currentName);
+          modal.dataset.profileStoreName = currentName;
+          storeIdInput.value = modal.dataset.profileStoreId;
+          storeIdInput.setAttribute('value', modal.dataset.profileStoreId);
+        } catch (error) {
+          console.error('Unable to generate a Store ID.', error);
+          modal.querySelector('[data-kyc-message]').textContent = error.message;
+        }
+      }
+    };
+    storeNameInput.addEventListener('input', () => {
+      if (!modal.dataset.profileStoreId && storeNameInput.value.trim()) updateStoreId();
+    });
+    storeNameInput.addEventListener('change', updateStoreId);
   }
   function updatePhoto(input, modal) {
     const file = input.files && input.files[0];
@@ -241,16 +373,47 @@
       const id = input.dataset.docNumber;
       const doc = documents[id] || {};
       const old = previous.documents[id] || {};
-      doc.number = input.value.trim();
+      const enteredNumber = input.value.trim();
+      if (id === 'aadhaar') {
+        doc.number = enteredNumber === old.number ? old.number : maskAadhaar(enteredNumber);
+      } else if (id === 'identity') {
+        doc.number = enteredNumber === old.number ? old.number : maskAadhaar(enteredNumber);
+      } else if (id === 'pan') {
+        doc.number = enteredNumber === old.number ? old.number : maskPan(enteredNumber);
+      } else {
+        doc.number = enteredNumber;
+      }
+      if (doc.fileName) doc.fileName = sanitizeFileName(doc.fileName);
+      input.value = doc.number;
+      input.setAttribute('value', doc.number);
       doc.status = doc.status === 'Verified' && doc.number === old.number ? 'Verified' : 'Pending';
       documents[id] = doc;
     });
+    const storeName = modal.querySelector('input[data-store-name]').value.trim();
+    let storeId = modal.dataset.profileStoreId || '';
+    if (!storeName) storeId = '';
+    else if (!storeId || storeName !== modal.dataset.profileStoreName) {
+      try {
+        storeId = generateStoreId(storeName);
+      } catch (error) {
+        console.error('Unable to generate a Store ID.', error);
+        modal.querySelector('[data-kyc-message]').textContent = error.message;
+        return;
+      }
+    }
+    modal.dataset.profileStoreName = storeName;
+    modal.dataset.profileStoreId = storeId;
+    const storeIdInput = modal.querySelector('input[data-store-id]');
+    storeIdInput.value = storeId;
+    storeIdInput.setAttribute('value', storeId);
     const biometric = modal.dataset.biometric ? JSON.parse(modal.dataset.biometric) : null;
     try {
       localStorage.setItem(storageKey(), JSON.stringify({
         photo: modal.dataset.profilePhoto || '',
         biometric,
-        documents
+        documents,
+        storeName,
+        storeId
       }));
     } catch (error) {
       console.error('Unable to save profile data.', error);

@@ -137,6 +137,11 @@
     mount.addEventListener('click', event => {
       const action = event.target.closest('[data-action]');
       const chip = event.target.closest('[data-demand-chip]');
+      const profileOpen = event.target.closest('[data-profile-open]');
+      if (profileOpen) {
+        if (window.SelfProfileKyc) window.SelfProfileKyc.openModal();
+        return;
+      }
       if (chip) {
         const select = mount.querySelector('[data-form="demand"] [name="category"]');
         select.value = chip.dataset.demandChip;
