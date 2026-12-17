@@ -143,6 +143,12 @@ headerStyles.textContent = `
     white-space: nowrap;
   }
 
+  .sm-geo-ai-header-trigger {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #bbf7d0;
+  }
+
   .btn-login-front {
     background: #fff;
     color: #166534;
@@ -252,6 +258,7 @@ headerMount.innerHTML = `
 
       <div class="right-cluster">
         <button type="button" id="hdrLangBtn" class="btn-tts" onclick="if(window.openLangModal)openLangModal()">🌐 भाषा</button>
+        <button type="button" id="smGeoAiHeaderTrigger" class="btn-tts sm-geo-ai-header-trigger" hidden aria-label="लाइव लोकेशन व AI सहायक" title="लाइव लोकेशन व AI सहायक" onclick="if(window.SMGeoAI)SMGeoAI.open({listen:true})">🎙️</button>
         <button type="button" class="btn-tts" onclick="if(window.toggleVoiceGuide)toggleVoiceGuide()">🔊 सुनें</button>
         <button type="button" class="btn-tts" onclick="if(window.openQrModal)openQrModal()">📱 QR</button>
         <button type="button" id="loginBtn" class="btn-login-front" onclick="if(window.handleHeaderAuthClick)handleHeaderAuthClick();else if(window.openLoginModal)openLoginModal()">Login</button>

@@ -39,6 +39,7 @@
       <div class="sm-dash-toolbar" aria-label="डैशबोर्ड कार्रवाई">
         <span class="sm-dash-badge" data-active-user></span>
         <button type="button" class="sm-dash-button primary" data-action="profile">मेरी प्रोफ़ाइल व डॉक्यूमेंट्स</button>
+        <button type="button" class="sm-dash-button" data-action="live-geo-ai">लाइव लोकेशन व AI सहायक</button>
         <button type="button" class="sm-dash-button" data-action="product">+ प्रोडक्ट जोड़ें</button>
         <button type="button" class="sm-dash-button" data-action="gst">GST बिलिंग व खाता</button>
         <button type="button" class="sm-dash-button" data-action="rider">राइडर बुलाएं (2–4 km डिस्पैच)</button>
@@ -119,6 +120,7 @@
     if (!isLoggedIn) {
       mount.style.display = 'none';
       mount.innerHTML = '';
+      if (window.SMGeoAI) window.SMGeoAI.setAuthenticated(false);
       return;
     }
     const name = userName || localStorage.getItem('self_user_name') || 'यूज़र';
@@ -126,6 +128,7 @@
     mount.innerHTML = cardMarkup();
     mount.style.display = 'block';
     mount.querySelector('[data-active-user]').textContent = `${name} • ${activeRole}`;
+    if (window.SMGeoAI) window.SMGeoAI.setAuthenticated(true);
     const profileCard = mount.querySelector('#sm-profile-card');
     if (window.SelfProfileKyc) profileCard.innerHTML = window.SelfProfileKyc.renderCard();
     bindEvents(mount);
@@ -151,6 +154,7 @@
       if (!action) return;
       switch (action.dataset.action) {
         case 'profile': if (window.SelfProfileKyc) window.SelfProfileKyc.openModal(); break;
+        case 'live-geo-ai': if (window.SMGeoAI) window.SMGeoAI.open(); else toast('लाइव लोकेशन मॉड्यूल लोड हो रहा है।'); break;
         case 'product': mount.querySelector('#sm-add-product-card').scrollIntoView({ behavior: 'smooth', block: 'center' }); mount.querySelector('[data-form="product"] [name="name"]').focus(); break;
         case 'gst': if (window.SMGstBilling) window.SMGstBilling.open(); else toast('GST बिलिंग मॉड्यूल लोड नहीं हुआ।'); break;
         case 'rider': if (window.SMRapidoDispatch) window.SMRapidoDispatch.open(); else toast('डिस्पैच मॉड्यूल लोड नहीं हुआ।'); break;

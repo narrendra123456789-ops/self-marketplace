@@ -49,7 +49,8 @@
     '/features/10-super-admin/auto-platform-monitor/index.js',
     '/features/10-super-admin/admin-studio/index.js',
     '/features/04-auth-security/user-profile/index.js',
-    '/features/05-roles-supplychain/dashboard/index.js'
+    '/features/05-roles-supplychain/dashboard/index.js',
+    '/features/07-dispatch-demand/live-geo-ai/index.js'
   ];
   list.forEach(src => { const s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
 })();
